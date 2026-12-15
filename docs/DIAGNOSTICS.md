@@ -2,7 +2,7 @@
 
 _Gerado por `src/.scripts/doc/generate.ts`._
 
-0 erro(s), 0 aviso(s).
+0 erro(s), 1 aviso(s).
 
 ## Erros
 
@@ -10,4 +10,4 @@ _Nenhum._
 
 ## Avisos
 
-_Nenhum._
+- `src/physics/types.ts:56` **unrecognized-syntax** — a gramática não reconheceu `from : number , to : number`

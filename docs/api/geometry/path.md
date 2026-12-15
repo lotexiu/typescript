@@ -38,6 +38,10 @@ The point at `degrees` (0 = up, clockwise) and `radius` from a center.
 
 A closed (or open) polyline through the points.
 
+#### `static curve(points: readonly TPoint[], tension = 1): string`
+
+A smooth open curve through the points (Catmull-Rom); `tension` 0 is a polyline, 1 the classic curve, above 1 loops more.
+
 #### `static roundedRect(x: number, y: number, width: number, height: number, radius: number): string`
 
 A rectangle with rounded corners (the radius is limited to half the shorter side).

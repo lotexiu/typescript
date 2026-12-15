@@ -1,4 +1,4 @@
-import { FULL_TURN_DEGREES, PATH_DECIMALS, QUARTER_TURN_DEGREES } from './declarations';
+import { CURVE_TENSION_DIVISOR, FULL_TURN_DEGREES, PATH_DECIMALS, QUARTER_TURN_DEGREES } from './declarations';
 import { TPoint } from './types';
 
 /**
@@ -21,6 +21,27 @@ class PathBuilder {
 		const builder = new PathBuilder();
 		points.forEach((point, index) => (index === 0 ? builder.moveTo(point.x, point.y) : builder.lineTo(point.x, point.y)));
 		if (closed && points.length > 0) builder.close();
+		return builder.toString();
+	}
+
+	/** A smooth open curve through the points (Catmull-Rom); `tension` 0 is a polyline, 1 the classic curve, above 1 loops more. */
+	static curve(points: readonly TPoint[], tension = 1): string {
+		const builder = new PathBuilder();
+		const factor = tension / CURVE_TENSION_DIVISOR;
+		points.forEach((point, index) => {
+			if (index === 0) return builder.moveTo(point.x, point.y);
+			const before = points[index - 2] ?? points[index - 1];
+			const after = points[index + 1] ?? point;
+			const previous = points[index - 1];
+			builder.cubicTo(
+				previous.x + (point.x - before.x) * factor,
+				previous.y + (point.y - before.y) * factor,
+				point.x - (after.x - previous.x) * factor,
+				point.y - (after.y - previous.y) * factor,
+				point.x,
+				point.y
+			);
+		});
 		return builder.toString();
 	}
 

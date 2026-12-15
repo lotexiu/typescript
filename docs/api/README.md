@@ -4,7 +4,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 Tudo o que o pacote exporta, agrupado pela pasta de origem em `src/`. As assinaturas são recortadas do código; os textos vêm do JSDoc. Símbolos marcados com `@internal` ficam de fora.
 
-Cobertura de documentação: **1582/1582** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
+Cobertura de documentação: **1805/1805** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
 
 | Módulo | Símbolos | Documentados |
 |---|---|---|
@@ -38,6 +38,7 @@ Cobertura de documentação: **1582/1582** (100%). Detalhes em [COVERAGE.md](../
 | [`headless/definition`](headless/definition.md) | 12 | 100% |
 | [`headless/dialog`](headless/dialog.md) | 3 | 100% |
 | [`headless/disclosure`](headless/disclosure.md) | 1 | 100% |
+| [`headless/drag`](headless/drag.md) | 5 | 100% |
 | [`headless/form`](headless/form.md) | 5 | 100% |
 | [`headless/layer`](headless/layer.md) | 1 | 100% |
 | [`headless/list-control`](headless/list-control.md) | 3 | 100% |
@@ -45,6 +46,7 @@ Cobertura de documentação: **1582/1582** (100%). Detalhes em [COVERAGE.md](../
 | [`headless/menu`](headless/menu.md) | 2 | 100% |
 | [`headless/navigation`](headless/navigation.md) | 2 | 100% |
 | [`headless/pagination`](headless/pagination.md) | 6 | 100% |
+| [`headless/pan-zoom`](headless/pan-zoom.md) | 4 | 100% |
 | [`headless/popover`](headless/popover.md) | 2 | 100% |
 | [`headless/position`](headless/position.md) | 8 | 100% |
 | [`headless/radio-group`](headless/radio-group.md) | 2 | 100% |
@@ -53,6 +55,9 @@ Cobertura de documentação: **1582/1582** (100%). Detalhes em [COVERAGE.md](../
 | [`headless/switch`](headless/switch.md) | 1 | 100% |
 | [`headless/tabs`](headless/tabs.md) | 3 | 100% |
 | [`headless/text-field`](headless/text-field.md) | 5 | 100% |
+| [`headless/virtualizer`](headless/virtualizer.md) | 6 | 100% |
+| [`headless/window-frame`](headless/window-frame.md) | 7 | 100% |
+| [`headless/window-manager`](headless/window-manager.md) | 4 | 100% |
 | [`id`](id.md) | 3 | 100% |
 | [`language`](language.md) | 17 | 100% |
 | [`language/declarations/programing/typescript`](language/declarations/programing/typescript.md) | 8 | 100% |
@@ -86,6 +91,7 @@ Cobertura de documentação: **1582/1582** (100%). Detalhes em [COVERAGE.md](../
 | [`noise`](noise.md) | 2 | 100% |
 | [`parser`](parser.md) | 1 | 100% |
 | [`parser/node`](parser/node.md) | 4 | 100% |
+| [`physics`](physics.md) | 6 | 100% |
 | [`plain`](plain.md) | 7 | 100% |
 | [`plain/date`](plain/date.md) | 1 | 100% |
 | [`plain/duration`](plain/duration.md) | 1 | 100% |
@@ -96,7 +102,9 @@ Cobertura de documentação: **1582/1582** (100%). Detalhes em [COVERAGE.md](../
 | [`reactive-node/computed`](reactive-node/computed.md) | 3 | 100% |
 | [`reactive-node/signal`](reactive-node/signal.md) | 3 | 100% |
 | [`result`](result.md) | 4 | 100% |
+| [`scale`](scale.md) | 4 | 100% |
 | [`semaphore`](semaphore.md) | 2 | 100% |
+| [`series`](series.md) | 4 | 100% |
 | [`service`](service.md) | 5 | 100% |
 | [`state/keyboard`](state/keyboard.md) | 1 | 100% |
 | [`state/mouse`](state/mouse.md) | 1 | 100% |

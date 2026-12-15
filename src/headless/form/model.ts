@@ -59,10 +59,12 @@ class Form<Definitions extends TControlDefinitions> {
 		this.invalid = computed(() => controls.some((control) => control instanceof TextField && control.invalid()));
 	}
 
-	/** Sets some values at once. Throws `LocaleError` for an unknown id or a value that does not fit. */
+	/** Sets some values at once, through each control (so a mask formats the text and a slider keeps its step). Throws `LocaleError` for an unknown id or a value that does not fit. */
 	assign(assignment: TControlAssignment<Definitions>): void {
 		Form.#throwIfIssue(DefinitionUtils.invalidAssignment(this.definitions, assignment));
-		this.values.set(DefinitionUtils.resolve(this.definitions, { ...Signal.untracked(this.values), ...assignment }));
+		Signal.batch(() => {
+			for (const [id, value] of Object.entries(assignment)) (this.controls[id as keyof Definitions] as unknown as Control<unknown>).set(value);
+		});
 	}
 
 	/** Puts every control back to its initial value. */

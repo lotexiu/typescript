@@ -1,0 +1,6 @@
+/**
+ * @internal
+ */
+const PHYSICS_DEFAULTS = { FRICTION: 0.5, RESTITUTION: 0.7, MAX_PARTICLES: 600, MAX_STEP: 1 / 30, MINIMUM_DISTANCE: 1, FULL_TURN: Math.PI * 2 } as const;
+
+export { PHYSICS_DEFAULTS };

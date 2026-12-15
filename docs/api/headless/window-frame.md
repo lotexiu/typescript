@@ -1,0 +1,227 @@
+# `headless/window-frame`
+
+_Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não editar à mão._
+
+[← Índice da API](../README.md)
+
+| Símbolo | Tipo | Resumo |
+|---|---|---|
+| [`WindowFrame`](#windowframe) | classe | The geometry of a window: where it is, moved and resized by a pointer (or the arrow keys), kept inside optional bounds, and whether it is in its place, maximized or minimized. The value is the rectangle in its place; `frame` is the rectangle to draw (the bounds while maximized). Restoring goes back to the value, as in desktop window managers. |
+| [`TWindowState`](#twindowstate) | tipo | Where a window is: in its place, filling its bounds, or hidden in the taskbar. |
+| [`TResizeDirection`](#tresizedirection) | tipo | The edge or corner a resize drags (`n` top, `se` bottom right...). |
+| [`TWindowGesture`](#twindowgesture) | tipo | What the pointer is doing to the window. |
+| [`TWindowLimits`](#twindowlimits) | tipo | What keeps a window where it may be and how small it may get. |
+| [`TWindowFrameOptions`](#twindowframeoptions) | tipo | Options of a `WindowFrame`. The value is the window's rectangle while it is in its place. |
+| [`WindowFrameUtils`](#windowframeutils) | classe | Geometry of moving and resizing a window, with no DOM. |
+
+---
+
+## `WindowFrame`
+
+classe · [src/headless/window-frame/model.ts:28](../../../src/headless/window-frame/model.ts#L28)
+
+The geometry of a window: where it is, moved and resized by a pointer (or the arrow keys), kept inside optional bounds,
+and whether it is in its place, maximized or minimized. The value is the rectangle in its place; `frame` is the rectangle
+to draw (the bounds while maximized). Restoring goes back to the value, as in desktop window managers.
+
+Pointer: `startGesture('move' | 'se' | ..., pointer)` on the title bar or an edge handle, then `pointerMove` and `pointerUp`.
+Keyboard: arrows move by `step`, Ctrl plus arrows resize, Shift multiplies the distance.
+
+Anatomy: `parts.root()` on the window, `parts.titlebar()` on the bar that moves it, `parts.title()` on its text and
+`parts.handle(direction)` on each edge or corner that resizes it.
+
+```ts
+class WindowFrame extends Control<TRect>
+```
+
+Estende [`Control`](control.md#control) — os membros herdados estão documentados lá.
+
+**Exemplo**
+
+```ts
+const notes = new WindowFrame({ value: { x: 80, y: 60, width: 420, height: 300 }, bounds: viewport })
+<header {...notes.parts.titlebar()} onPointerDown={(event) => notes.startGesture('move', { x: event.clientX, y: event.clientY })} />
+```
+
+### Construtor
+
+#### `constructor(options: TWindowFrameOptions = {})`
+
+### Propriedades
+
+#### `readonly bounds: TReactive<TRect | undefined>`
+
+Area the window must stay inside.
+
+#### `readonly minimum: TSize`
+
+Smallest size.
+
+#### `readonly resizable: boolean`
+
+Whether it can be resized.
+
+#### `readonly step: number`
+
+Distance of one arrow key press.
+
+#### `readonly state: Signal<TWindowState>`
+
+`normal`, `maximized` or `minimized`.
+
+#### `readonly gesture: Signal<TWindowGesture | undefined>`
+
+What the pointer is doing to the window right now.
+
+#### `readonly frame: Computed<TRect>`
+
+The rectangle to draw: the bounds while maximized, otherwise the value.
+
+#### `readonly titleId: string`
+
+Id of the title element (`aria-labelledby`).
+
+### Métodos
+
+#### `startGesture(gesture: TWindowGesture, pointer: TPoint): boolean`
+
+Starts moving or resizing from a pointer position. Returns whether it started (not when maximized, or resizing a fixed window).
+
+#### `pointerMove(pointer: TPoint): boolean`
+
+Follows the pointer while a gesture is going; does nothing otherwise.
+
+#### `pointerUp(): void`
+
+Ends the gesture.
+
+#### `maximize(): boolean`
+
+Fills the bounds.
+
+#### `minimize(): boolean`
+
+Hides it in the taskbar, remembering whether it was maximized.
+
+#### `restore(): boolean`
+
+Goes back: from minimized to what it was, from maximized to its place.
+
+#### `toggleMaximize(): boolean`
+
+Maximizes, or restores when already maximized.
+
+#### `parts.root(): TAttributes`
+
+#### `parts.titlebar(): TAttributes`
+
+#### `parts.title(): TAttributes`
+
+#### `parts.handle(direction: string): TAttributes`
+
+---
+
+## `TWindowState`
+
+tipo · [src/headless/window-frame/types.ts:6](../../../src/headless/window-frame/types.ts#L6)
+
+Where a window is: in its place, filling its bounds, or hidden in the taskbar.
+
+```ts
+type TWindowState = 'normal' | 'maximized' | 'minimized'
+```
+
+---
+
+## `TResizeDirection`
+
+tipo · [src/headless/window-frame/types.ts:9](../../../src/headless/window-frame/types.ts#L9)
+
+The edge or corner a resize drags (`n` top, `se` bottom right...).
+
+```ts
+type TResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw'
+```
+
+---
+
+## `TWindowGesture`
+
+tipo · [src/headless/window-frame/types.ts:12](../../../src/headless/window-frame/types.ts#L12)
+
+What the pointer is doing to the window.
+
+```ts
+type TWindowGesture = 'move' | TResizeDirection
+```
+
+---
+
+## `TWindowLimits`
+
+tipo · [src/headless/window-frame/types.ts:15](../../../src/headless/window-frame/types.ts#L15)
+
+What keeps a window where it may be and how small it may get.
+
+```ts
+type TWindowLimits = { … }
+```
+
+### Propriedades
+
+#### `readonly bounds: TRect | undefined`
+
+Area the window must stay inside; `undefined` leaves it free.
+
+#### `readonly minimum: TSize`
+
+Smallest size the window may be resized to.
+
+---
+
+## `TWindowFrameOptions`
+
+tipo · [src/headless/window-frame/types.ts:23](../../../src/headless/window-frame/types.ts#L23)
+
+Options of a `WindowFrame`. The value is the window's rectangle while it is in its place.
+
+```ts
+type TWindowFrameOptions = TControlOptions<TRect> & {
+	/** Area the window must stay inside (usually the viewport minus the taskbar). Static or reactive. */
+	readonly bounds?: TMaybeReactive<TRect | undefined>;
+	/** Smallest size. Default `160` by `96`. */
+	readonly minimum?: TSize;
+	/** Starting state. Default `normal`. */
+	readonly state?: TWindowState;
+	/** Whether it can be resized. Default `true`. */
+	readonly resizable?: boolean;
+	/** Distance of one arrow key press. Default `16`. */
+	readonly step?: number;
+}
+```
+
+---
+
+## `WindowFrameUtils`
+
+classe · [src/headless/window-frame/utils.ts:7](../../../src/headless/window-frame/utils.ts#L7)
+
+Geometry of moving and resizing a window, with no DOM.
+
+```ts
+class WindowFrameUtils
+```
+
+### Estáticos
+
+#### `static fit(rect: TRect, limits: TWindowLimits): TRect`
+
+Keeps a rectangle inside the bounds and no smaller than the minimum (the minimum wins when the bounds are smaller).
+
+#### `static move(start: TRect, delta: TPoint, limits: TWindowLimits): TRect`
+
+The rectangle moved by a pointer distance, kept inside the bounds.
+
+#### `static resize(start: TRect, direction: TResizeDirection, delta: TPoint, limits: TWindowLimits): TRect`
+
+The rectangle after dragging an edge or corner by a pointer distance; the opposite edges stay still and the minimum size holds.

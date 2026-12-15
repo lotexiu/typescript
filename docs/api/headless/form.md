@@ -78,7 +78,7 @@ Some text control has an error.
 
 #### `assign(assignment: TControlAssignment<Definitions>): void`
 
-Sets some values at once. Throws `LocaleError` for an unknown id or a value that does not fit.
+Sets some values at once, through each control (so a mask formats the text and a slider keeps its step). Throws `LocaleError` for an unknown id or a value that does not fit.
 
 #### `reset(): void`
 

@@ -25,3 +25,18 @@ describe('PathBuilder', () => {
 		expect(PathBuilder.star({ x: 0, y: 0 }, 5, 10, 4).match(/L/g)).toHaveLength(9);
 	});
 });
+
+describe('PathBuilder.curve', () => {
+	it('draws a smooth open curve through every point', () => {
+		const curve = PathBuilder.curve([{ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 20, y: 0 }]);
+		expect(curve.startsWith('M0 0C')).toBe(true);
+		expect(curve.endsWith('20 0')).toBe(true);
+		expect(curve.match(/C/g)).toHaveLength(2);
+		expect(curve).not.toContain('Z');
+	});
+
+	it('is a polyline at zero tension and empty without points', () => {
+		expect(PathBuilder.curve([{ x: 0, y: 0 }, { x: 10, y: 0 }], 0)).toBe('M0 0C0 0 10 0 10 0');
+		expect(PathBuilder.curve([])).toBe('');
+	});
+});

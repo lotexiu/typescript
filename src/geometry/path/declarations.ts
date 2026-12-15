@@ -15,4 +15,10 @@ const FULL_TURN_DEGREES = 360;
  */
 const QUARTER_TURN_DEGREES = 90;
 
-export { PATH_DECIMALS, FULL_TURN_DEGREES, QUARTER_TURN_DEGREES };
+/**
+ * @internal
+ * Catmull-Rom to Bezier: the control points sit one sixth of the neighbors' distance away.
+ */
+const CURVE_TENSION_DIVISOR = 6;
+
+export { PATH_DECIMALS, FULL_TURN_DEGREES, QUARTER_TURN_DEGREES, CURVE_TENSION_DIVISOR };

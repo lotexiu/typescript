@@ -46,6 +46,13 @@ describe('Form', () => {
 		expect(form.values()).toMatchObject({ roundness: 1, blur: true, edge: 'top', density: 'normal' });
 	});
 
+	it('assigns through the controls, so masks format and sliders keep their step', () => {
+		const form = new Form({ definitions: { phone: { kind: 'text', default: '', mask: '(00) 00000-0000' }, level: { kind: 'range', default: 0, min: 0, max: 10, step: 1 } } as const });
+		form.assign({ phone: '11987654321', level: 99 });
+		expect(form.controls.phone.value()).toBe('(11) 98765-4321');
+		expect(form.values()).toMatchObject({ phone: '(11) 98765-4321', level: 10 });
+	});
+
 	it('is invalid while a text control has an error', () => {
 		const form = new Form({ definitions });
 		expect(form.invalid()).toBe(true);
