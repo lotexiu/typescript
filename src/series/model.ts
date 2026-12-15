@@ -32,7 +32,8 @@ class Series {
 		this.#changes = signal(0);
 		this.values = computed(() => {
 			this.#changes();
-			return Array.from({ length: this.#size }, (_, index) => this.#samples[(this.#start + index) % this.capacity]);
+			const firstLength = Math.min(this.#size, this.capacity - this.#start);
+			return [...this.#samples.subarray(this.#start, this.#start + firstLength), ...this.#samples.subarray(0, this.#size - firstLength)];
 		});
 		this.summary = computed(() => SeriesUtils.summary(this.values()));
 		this.latest = computed(() => this.values().at(-1));

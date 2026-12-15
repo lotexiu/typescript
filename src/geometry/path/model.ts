@@ -1,4 +1,4 @@
-import { CURVE_TENSION_DIVISOR, FULL_TURN_DEGREES, PATH_DECIMALS, QUARTER_TURN_DEGREES } from './declarations';
+import { CURVE_TENSION_DIVISOR, FULL_TURN_DEGREES, PATH_ROUNDING, QUARTER_TURN_DEGREES } from './declarations';
 import { TPoint } from './types';
 
 /**
@@ -91,7 +91,7 @@ class PathBuilder {
 
 	/** A number as path text, rounded and without trailing zeros. */
 	static number(value: number): string {
-		return String(Number(value.toFixed(PATH_DECIMALS)));
+		return String(Math.round(value * PATH_ROUNDING) / PATH_ROUNDING);
 	}
 
 	/** Starts a new sub-path at a point. */
@@ -131,7 +131,9 @@ class PathBuilder {
 	}
 
 	#push(command: string, ...values: number[]): this {
-		this.#commands.push(command + values.map(PathBuilder.number).join(' '));
+		let text = command;
+		for (let index = 0; index < values.length; index++) text += (index === 0 ? '' : ' ') + PathBuilder.number(values[index]);
+		this.#commands.push(text);
 		return this;
 	}
 }

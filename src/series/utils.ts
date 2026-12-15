@@ -4,7 +4,7 @@ import { TSeriesBucket, TSeriesSummary } from './types';
 /** Statistics and reduction of lists of samples, for monitors and charts. */
 class SeriesUtils {
 	/** The value below which a fraction of the samples fall (linear interpolation); the samples must be sorted ascending. */
-	static percentile(sorted: readonly number[], fraction: number): number {
+	static percentile(sorted: ArrayLike<number>, fraction: number): number {
 		if (sorted.length === 0) return Number.NaN;
 		const position = Math.min(1, Math.max(0, fraction)) * (sorted.length - 1);
 		const below = Math.floor(position);
@@ -14,12 +14,13 @@ class SeriesUtils {
 
 	/** Count, extremes, mean, median and the 95th and 99th percentiles; `NaN` fields for an empty list. */
 	static summary(values: readonly number[]): TSeriesSummary {
-		const sorted = [...values].sort((left, right) => left - right);
-		const total = sorted.reduce((sum, value) => sum + value, 0);
+		const sorted = Float64Array.from(values).sort();
+		let total = 0;
+		for (let index = 0; index < sorted.length; index++) total += sorted[index];
 		return {
 			count: sorted.length,
-			minimum: sorted[0] ?? Number.NaN,
-			maximum: sorted.at(-1) ?? Number.NaN,
+			minimum: sorted.length === 0 ? Number.NaN : sorted[0],
+			maximum: sorted.length === 0 ? Number.NaN : sorted[sorted.length - 1],
 			mean: sorted.length === 0 ? Number.NaN : total / sorted.length,
 			median: SeriesUtils.percentile(sorted, SUMMARY_PERCENTILES.MEDIAN),
 			p95: SeriesUtils.percentile(sorted, SUMMARY_PERCENTILES.HIGH),
@@ -32,17 +33,26 @@ class SeriesUtils {
 		if (buckets <= 0 || values.length === 0) return [];
 		if (values.length <= buckets) return values.map((value) => ({ minimum: value, maximum: value }));
 		return Array.from({ length: buckets }, (_, bucket) => {
-			const stretch = values.slice(Math.floor((bucket * values.length) / buckets), Math.floor(((bucket + 1) * values.length) / buckets));
-			return { minimum: Math.min(...stretch), maximum: Math.max(...stretch) };
+			const from = Math.floor((bucket * values.length) / buckets);
+			const to = Math.floor(((bucket + 1) * values.length) / buckets);
+			let minimum = Infinity;
+			let maximum = -Infinity;
+			for (let index = from; index < to; index++) {
+				if (values[index] < minimum) minimum = values[index];
+				if (values[index] > maximum) maximum = values[index];
+			}
+			return { minimum, maximum };
 		});
 	}
 
 	/** Each sample averaged with the `window - 1` before it. */
 	static movingAverage(values: readonly number[], window: number): number[] {
 		const size = Math.max(1, Math.floor(window));
-		return values.map((_, index) => {
-			const stretch = values.slice(Math.max(0, index - size + 1), index + 1);
-			return stretch.reduce((sum, value) => sum + value, 0) / stretch.length;
+		let sum = 0;
+		return values.map((value, index) => {
+			sum += value;
+			if (index >= size) sum -= values[index - size];
+			return sum / Math.min(index + 1, size);
 		});
 	}
 }

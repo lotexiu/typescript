@@ -6,6 +6,12 @@ const PATH_DECIMALS = 3;
 
 /**
  * @internal
+ * `10 ** PATH_DECIMALS`: multiply, round and divide by it to keep `PATH_DECIMALS` places.
+ */
+const PATH_ROUNDING = 10 ** PATH_DECIMALS;
+
+/**
+ * @internal
  */
 const FULL_TURN_DEGREES = 360;
 
@@ -21,4 +27,4 @@ const QUARTER_TURN_DEGREES = 90;
  */
 const CURVE_TENSION_DIVISOR = 6;
 
-export { PATH_DECIMALS, FULL_TURN_DEGREES, QUARTER_TURN_DEGREES, CURVE_TENSION_DIVISOR };
+export { PATH_DECIMALS, PATH_ROUNDING, FULL_TURN_DEGREES, QUARTER_TURN_DEGREES, CURVE_TENSION_DIVISOR };

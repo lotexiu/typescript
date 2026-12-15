@@ -142,7 +142,7 @@ class SeriesUtils
 
 ### Estáticos
 
-#### `static percentile(sorted: readonly number[], fraction: number): number`
+#### `static percentile(sorted: ArrayLike<number>, fraction: number): number`
 
 The value below which a fraction of the samples fall (linear interpolation); the samples must be sorted ascending.
 
