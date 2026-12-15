@@ -50,7 +50,7 @@ Constant acceleration in px/s².
 
 #### `friction: number`
 
-Share of the speed lost per second.
+Share of the speed lost per second, from `0` to `1`; anything above `1` counts as `1`, which stops every particle at each step.
 
 #### `restitution: number`
 
@@ -172,7 +172,7 @@ Constant acceleration in px/s² (`{ x: 0, y: 900 }` falls). Default none.
 
 #### `readonly friction?: number`
 
-Share of the speed lost per second, from `0` (none) to `1`. Default `0.5`.
+Share of the speed lost per second, from `0` (none) to `1`; above `1` counts as `1` and stops every particle at each step. Default `0.5`.
 
 #### `readonly restitution?: number`
 

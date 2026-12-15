@@ -32,7 +32,7 @@ type TParticleSystemOptions = {
 	readonly bounds?: TSize;
 	/** Constant acceleration in px/s² (`{ x: 0, y: 900 }` falls). Default none. */
 	readonly gravity?: TPoint;
-	/** Share of the speed lost per second, from `0` (none) to `1`. Default `0.5`. */
+	/** Share of the speed lost per second, from `0` (none) to `1`; above `1` counts as `1` and stops every particle at each step. Default `0.5`. */
 	readonly friction?: number;
 	/** Share of the speed kept after hitting a bound. Default `0.7`. */
 	readonly restitution?: number;

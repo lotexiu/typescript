@@ -17,7 +17,7 @@ class ParticleSystem {
 	readonly particles: TParticle[] = [];
 	/** Constant acceleration in px/s². */
 	gravity: TPoint;
-	/** Share of the speed lost per second. */
+	/** Share of the speed lost per second, from `0` to `1`; anything above `1` counts as `1`, which stops every particle at each step. */
 	friction: number;
 	/** Share of the speed kept after hitting a bound. */
 	restitution: number;
@@ -57,10 +57,17 @@ class ParticleSystem {
 
 	/** Pulls every particle toward `target` for this step (call before `step`, each frame). A negative `strength` repels. */
 	attract(target: TPoint, strength: number, radius: number, seconds: number): void {
+		const { MINIMUM_DISTANCE } = PHYSICS_DEFAULTS;
+		const radiusSquared = radius * radius;
 		for (const particle of this.particles) {
-			const pull = PhysicsUtils.pull(particle, target, strength, radius);
-			particle.vx += (pull.x / particle.mass) * seconds;
-			particle.vy += (pull.y / particle.mass) * seconds;
+			const deltaX = target.x - particle.x;
+			const deltaY = target.y - particle.y;
+			const distanceSquared = deltaX * deltaX + deltaY * deltaY;
+			if (distanceSquared >= radiusSquared) continue;
+			const distance = Math.max(Math.sqrt(distanceSquared), MINIMUM_DISTANCE);
+			const scale = (strength * (1 - distance / radius) * seconds) / (distance * particle.mass);
+			particle.vx += deltaX * scale;
+			particle.vy += deltaY * scale;
 		}
 	}
 
@@ -80,16 +87,24 @@ class ParticleSystem {
 	}
 
 	#advance(seconds: number): void {
-		for (const particle of this.particles) {
-			particle.vx = PhysicsUtils.damp(particle.vx + this.gravity.x * seconds, this.friction, seconds);
-			particle.vy = PhysicsUtils.damp(particle.vy + this.gravity.y * seconds, this.friction, seconds);
+		const keep = PhysicsUtils.damp(1, this.friction, seconds);
+		const pushX = this.gravity.x * seconds;
+		const pushY = this.gravity.y * seconds;
+		const { particles } = this;
+		let alive = 0;
+		for (let index = 0; index < particles.length; index++) {
+			const particle = particles[index];
+			particle.vx = (particle.vx + pushX) * keep;
+			particle.vy = (particle.vy + pushY) * keep;
 			particle.x += particle.vx * seconds;
 			particle.y += particle.vy * seconds;
 			particle.age += seconds;
 			particle.life -= seconds;
+			if (particle.life <= 0) continue;
 			if (this.bounds !== undefined) this.#bounce(particle, this.bounds);
+			particles[alive++] = particle;
 		}
-		for (let index = this.particles.length - 1; index >= 0; index--) if (this.particles[index].life <= 0) this.particles.splice(index, 1);
+		particles.length = alive;
 	}
 
 	#bounce(particle: TParticle, bounds: TSize): void {

@@ -4,7 +4,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 Tudo o que o pacote exporta, agrupado pela pasta de origem em `src/`. As assinaturas são recortadas do código; os textos vêm do JSDoc. Símbolos marcados com `@internal` ficam de fora.
 
-Cobertura de documentação: **1805/1805** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
+Cobertura de documentação: **1829/1829** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
 
 | Módulo | Símbolos | Documentados |
 |---|---|---|
@@ -72,6 +72,7 @@ Cobertura de documentação: **1805/1805** (100%). Detalhes em [COVERAGE.md](../
 | [`matrix`](matrix.md) | 3 | 100% |
 | [`motion/easing`](motion/easing.md) | 2 | 100% |
 | [`motion/frame`](motion/frame.md) | 2 | 100% |
+| [`motion/loop`](motion/loop.md) | 4 | 100% |
 | [`motion/spring`](motion/spring.md) | 5 | 100% |
 | [`motion/tween`](motion/tween.md) | 2 | 100% |
 | [`mutex`](mutex.md) | 1 | 100% |
