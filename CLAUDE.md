@@ -135,6 +135,9 @@ Reescritos em 2026-09-24 (branch `clean-code`): `Model`/`Computed`/`Subscription
 - `Signal.batch(fn)`, `Signal.untracked(fn)` (ou `Signal.untracked(s)` direto), `x instanceof Signal`/`Derived`.
 - Métodos da fachada usam `this` (como métodos de classe) — `const { set } = s` não funciona. `field` usa closures de propósito (extraível).
 
+### `effect(body)` — `src/reactive-node/effect/model.ts`
+Nó com as flags `EFFECT`/`DISPOSED` que se observa sozinho; roda na criação e na mesma fila dos listeners (depois do `batch`). É o único nó em que escrever durante a execução é permitido. Devolver função = limpeza. Mais de `EFFECT_RUN_LIMIT` execuções numa atualização lança `effectLoop`.
+
 ### `Subscription<T>` — `src/subscription/model.ts`
 Emissor de eventos **sem valor guardado** (`subscribe`/`notify`/`dispose`, tudo público). Para estado, usar `signal`. Listeners guardados por `ListenerUtils` (sem `Set`: `undefined` / a função / array copy-on-write) — o mesmo armazenamento do `ReactiveNode`.
 

@@ -11,12 +11,14 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 | [`TReactive`](#treactive) | tipo | Anything readable reactively: call it to read (tracked inside a `computed`), subscribe to changes. |
 | [`TReactiveSet`](#treactiveset) | tipo | Replaces the value; returns whether it changed. |
 | [`TReactiveUpdate`](#treactiveupdate) | tipo | Replaces the value with `fn(current)`; returns whether it changed. |
+| [`TEffectBody`](#teffectbody) | tipo | What `effect` runs. If it returns a function, that is the cleanup of the run; any other result is ignored. |
+| [`TStopEffect`](#tstopeffect) | tipo | Stops an effect and runs its last cleanup. |
 
 ---
 
 ## `SIGNAL_LOCALES`
 
-constante · [src/reactive-node/declarations.ts:20](../../src/reactive-node/declarations.ts#L20)
+constante · [src/reactive-node/declarations.ts:27](../../src/reactive-node/declarations.ts#L27)
 
 Messages of the errors thrown by the reactive core.
 
@@ -26,9 +28,9 @@ const SIGNAL_LOCALES
 
 ### Estáticos
 
-#### `'en-US': { cycle: 'Cycle detected: a computed read itself while computing.', writeInComputed: 'Writing to a signal while a computed is computing is not allowed — computed values must not have side effects. Use subscribe() for side effects.', }`
+#### `'en-US': { cycle: 'Cycle detected: a computed read itself while computing.', writeInComputed: 'Writing to a signal while a computed is computing is not allowed — computed values must not have side effects. Use subscribe() for side effects.', effectLoop: 'Effect loop: an effect ran more than 100 times in one update because it keeps changing what it reads.', }`
 
-#### `'pt-BR': { cycle: 'Ciclo detectado: um computed leu a si mesmo durante o cálculo.', writeInComputed: 'Escrever num signal durante o cálculo de um computed não é permitido — computed não deve ter efeito colateral. Use subscribe() para efeitos colaterais.', }`
+#### `'pt-BR': { cycle: 'Ciclo detectado: um computed leu a si mesmo durante o cálculo.', writeInComputed: 'Escrever num signal durante o cálculo de um computed não é permitido — computed não deve ter efeito colateral. Use subscribe() para efeitos colaterais.', effectLoop: 'Laço de effect: um effect rodou mais de 100 vezes numa só atualização porque continua alterando o que ele lê.', }`
 
 ---
 
@@ -91,4 +93,28 @@ Replaces the value with `fn(current)`; returns whether it changed.
 
 ```ts
 type TReactiveUpdate<T> = (fn: TUpdateFn<T>) => boolean
+```
+
+---
+
+## `TEffectBody`
+
+tipo · [src/reactive-node/types.ts:30](../../src/reactive-node/types.ts#L30)
+
+What `effect` runs. If it returns a function, that is the cleanup of the run; any other result is ignored.
+
+```ts
+type TEffectBody = () => unknown
+```
+
+---
+
+## `TStopEffect`
+
+tipo · [src/reactive-node/types.ts:33](../../src/reactive-node/types.ts#L33)
+
+Stops an effect and runs its last cleanup.
+
+```ts
+type TStopEffect = () => void
 ```

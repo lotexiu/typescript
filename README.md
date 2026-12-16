@@ -12,7 +12,7 @@ Tudo sai de `@lotexiu/typescript`, e o bundler leva só o que for usado. Os subc
 
 | Subcaminho | Conteúdo |
 |---|---|
-| `@lotexiu/typescript/signals` | `signal`, `computed`, composables, `Subscription`, `ValueHistory` |
+| `@lotexiu/typescript/signals` | `signal`, `computed`, `effect`, composables, `Subscription`, `ValueHistory` |
 | `@lotexiu/typescript/headless` | controles headless |
 | `@lotexiu/typescript/theme` | temas e paletas |
 | `@lotexiu/typescript/mask` | máscaras |
@@ -37,6 +37,18 @@ const count = signal(1)
 const double = computed(() => count() * 2)
 double.subscribe((value) => console.log(value))
 count.set(2) // 4
+```
+
+`effect` reage a mudanças e pode escrever em outros signals; a função que ele devolver é a limpeza, executada antes da próxima vez e ao parar:
+
+```ts
+import { effect } from '@lotexiu/typescript'
+
+const stop = effect(() => {
+  const id = setInterval(tick, interval())
+  return () => clearInterval(id)
+})
+stop()
 ```
 
 `signal`/`computed` são funções: chame para ler. Dependências são rastreadas sozinhas; objetos mutados no lugar avisam com `notify()`.

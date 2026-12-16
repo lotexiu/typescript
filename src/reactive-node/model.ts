@@ -1,18 +1,19 @@
 import { LocaleError } from "@ts/locale/error";
-import { NODE_FLAGS, SIGNAL_LOCALES } from "./declarations";
+import { EFFECT_RUN_LIMIT, NODE_FLAGS, SIGNAL_LOCALES } from "./declarations";
 import { ReactiveLink } from "./link/model";
 import { TEqual } from "./types";
 import { TListeners, TValueListener, TValueUnsubscribe } from "@ts/subscription/types";
 import { ListenerUtils } from "@ts/subscription/utils";
 
 
-const { DIRTY, MUST_RECOMPUTE, HAS_VALUE, COMPUTING, QUEUED } = NODE_FLAGS;
+const { DIRTY, MUST_RECOMPUTE, HAS_VALUE, COMPUTING, QUEUED, EFFECT, DISPOSED } = NODE_FLAGS;
 
 let activeDependent: ReactiveNode<any> | null = null;
 let writeCount = 0;
 let computeCount = 0;
 let batchDepth = 0;
 let notifying = false;
+let flushCount = 0;
 const pendingNotifications: (ReactiveNode<any> | undefined)[] = [];
 const dirtyMarkStack: (ReactiveLink | undefined)[] = [];
 
@@ -30,6 +31,8 @@ class ReactiveNode<T> {
 	#notifiedVersion = -1;
 	#computeId = 0;
 	#linkedInComputeId = 0;
+	#flushId = 0;
+	#runsInFlush = 0;
 
 	#dependencies: ReactiveLink | undefined = undefined;
 	#dependenciesTail: ReactiveLink | undefined = undefined;
@@ -50,6 +53,19 @@ class ReactiveNode<T> {
 
 	static computed<T>(compute: () => T, equal: TEqual<T> = Object.is): ReactiveNode<T> {
 		return new ReactiveNode(undefined as T, compute, equal);
+	}
+
+	static effect(body: () => unknown): ReactiveNode<unknown> {
+		const node = new ReactiveNode<unknown>(undefined, body, Object.is);
+		node.#flags = EFFECT;
+		node.#listeners = ListenerUtils.add(node.#listeners, () => undefined);
+		try {
+			ReactiveNode.batch(() => node.#execute());
+		} catch (error) {
+			node.stop();
+			throw error;
+		}
+		return node;
 	}
 
 	read(): T {
@@ -199,7 +215,7 @@ class ReactiveNode<T> {
 	}
 
 	write(next: T): boolean {
-		if (activeDependent !== null) throw new LocaleError(SIGNAL_LOCALES, 'writeInComputed');
+		if (activeDependent !== null) ReactiveNode.#assertWritable();
 		if (this.#equal(this.#value, next)) return false;
 		this.#value = next;
 		this.#changed();
@@ -207,8 +223,12 @@ class ReactiveNode<T> {
 	}
 
 	notify(): void {
-		if (activeDependent !== null) throw new LocaleError(SIGNAL_LOCALES, 'writeInComputed');
+		if (activeDependent !== null) ReactiveNode.#assertWritable();
 		this.#changed();
+	}
+
+	static #assertWritable(): void {
+		if (!(activeDependent!.#flags & EFFECT)) throw new LocaleError(SIGNAL_LOCALES, 'writeInComputed');
 	}
 
 	#changed(): void {
@@ -252,6 +272,7 @@ class ReactiveNode<T> {
 	static #runNotifications(): void {
 		if (batchDepth > 0 || notifying) return;
 		notifying = true;
+		flushCount++;
 		const errors: unknown[] = [];
 		try {
 			for (let index = 0; index < pendingNotifications.length; index++) {
@@ -273,12 +294,62 @@ class ReactiveNode<T> {
 
 	#notifyListeners(errors: unknown[]): void {
 		if (this.#listeners === undefined) return;
+		if (this.#flags & EFFECT) return this.#rerun();
 		if (this.#compute !== undefined) {
 			this.#refresh();
 			if (this.#version === this.#notifiedVersion) return;
 			this.#notifiedVersion = this.#version;
 		}
 		ListenerUtils.call(this.#listeners, this.#value, errors);
+	}
+
+	#rerun(): void {
+		this.#flags &= ~DIRTY;
+		if (!(this.#flags & MUST_RECOMPUTE) && !this.#dependenciesChanged()) return;
+		if (this.#flushId !== flushCount) {
+			this.#flushId = flushCount;
+			this.#runsInFlush = 0;
+		}
+		if (++this.#runsInFlush > EFFECT_RUN_LIMIT) throw new LocaleError(SIGNAL_LOCALES, 'effectLoop');
+		this.#execute();
+	}
+
+	#execute(): void {
+		this.#runCleanup();
+		if (this.#flags & DISPOSED) return;
+		const previousDependent = activeDependent;
+		activeDependent = this;
+		this.#dependenciesTail = undefined;
+		this.#computeId = ++computeCount;
+		this.#flags |= COMPUTING | MUST_RECOMPUTE;
+		try {
+			this.#value = this.#compute!();
+			this.#flags &= ~MUST_RECOMPUTE;
+		} finally {
+			activeDependent = previousDependent;
+			this.#flags &= ~COMPUTING;
+			if (this.#flags & DISPOSED) this.#release();
+		}
+		if (!(this.#flags & DISPOSED)) this.#dropUnreadDependencies();
+	}
+
+	#runCleanup(): void {
+		const cleanup: unknown = this.#value;
+		this.#value = undefined as T;
+		if (typeof cleanup === 'function') ReactiveNode.untracked(cleanup as () => void);
+	}
+
+	#release(): void {
+		this.#dependencies = this.#dependenciesTail = undefined;
+		this.#runCleanup();
+	}
+
+	stop(): void {
+		if (this.#flags & DISPOSED) return;
+		this.#flags |= DISPOSED;
+		this.#listeners = undefined;
+		this.#unwatchDependencies();
+		if (!(this.#flags & COMPUTING)) this.#release();
 	}
 
 	subscribe(listener: TValueListener<T>): TValueUnsubscribe {

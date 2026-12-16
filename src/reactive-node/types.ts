@@ -26,6 +26,12 @@ type TReactiveSet<T> = (value: T) => boolean;
 /** Replaces the value with `fn(current)`; returns whether it changed. */
 type TReactiveUpdate<T> = (fn: TUpdateFn<T>) => boolean;
 
+/** What `effect` runs. If it returns a function, that is the cleanup of the run; any other result is ignored. */
+type TEffectBody = () => unknown;
+
+/** Stops an effect and runs its last cleanup. */
+type TStopEffect = () => void;
+
 /**
  * @internal
  */
@@ -33,4 +39,4 @@ type TWithNode<T> = {
 	[NODE]: ReactiveNode<T>;
 };
 
-export type { TEqual, TReactive, TReactiveSet, TReactiveUpdate, TWithNode };
+export type { TEqual, TReactive, TReactiveSet, TReactiveUpdate, TEffectBody, TStopEffect, TWithNode };
