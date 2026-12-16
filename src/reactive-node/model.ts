@@ -53,7 +53,7 @@ class ReactiveNode<T> {
 	}
 
 	read(): T {
-		if (this.#compute !== undefined && this.#checkedAtWriteCount !== writeCount) this.#refreshForReader();
+		if (this.#compute !== undefined && this.#checkedAtWriteCount !== writeCount) this.#refresh();
 		if (activeDependent !== null) ReactiveNode.#link(this);
 		return this.#value;
 	}
@@ -69,29 +69,13 @@ class ReactiveNode<T> {
 		return this.#version;
 	}
 
-	#refreshForReader(): void {
-		const inCycle = (this.#flags & COMPUTING) !== 0;
-		try {
-			this.#refresh();
-		} catch (error) {
-			if (activeDependent !== null && !inCycle) ReactiveNode.#link(this);
-			throw error;
-		}
-	}
-
 	#refresh(): void {
 		if (this.#checkedAtWriteCount === writeCount) return;
 		const flags = this.#flags;
 		if (flags & COMPUTING) throw new LocaleError(SIGNAL_LOCALES, 'cycle');
 		const upToDate = !(flags & (DIRTY | MUST_RECOMPUTE)) && this.#isObserved();
+		if (!upToDate && (flags & MUST_RECOMPUTE || this.#dependenciesChanged())) this.#recompute();
 		this.#flags &= ~DIRTY;
-		try {
-			if (!upToDate && (flags & MUST_RECOMPUTE || this.#dependenciesChanged())) this.#recompute();
-		} catch (error) {
-			this.#flags |= MUST_RECOMPUTE;
-			this.#checkedAtWriteCount = -1;
-			throw error;
-		}
 		this.#checkedAtWriteCount = writeCount;
 	}
 
@@ -108,17 +92,28 @@ class ReactiveNode<T> {
 			activeDependent = null;
 			unchanged = (this.#flags & HAS_VALUE) !== 0 && this.#equal(this.#value, next);
 		} catch (error) {
-			this.#flags = (this.#flags & ~COMPUTING) | MUST_RECOMPUTE;
-			this.#checkedAtWriteCount = -1;
+			this.#flags &= ~COMPUTING;
+			ReactiveNode.#invalidateAfterFailure(this);
+			activeDependent = previousDependent;
+			if (previousDependent !== null) ReactiveNode.#link(this);
 			throw error;
 		} finally {
 			activeDependent = previousDependent;
-			this.#dropUnreadDependencies();
 		}
+		this.#dropUnreadDependencies();
 		this.#flags = (this.#flags & ~(COMPUTING | MUST_RECOMPUTE)) | HAS_VALUE;
 		if (unchanged) return;
 		this.#value = next;
 		this.#version++;
+	}
+
+	static #invalidateAfterFailure(node: ReactiveNode<any>): void {
+		node.#flags = (node.#flags & ~DIRTY) | MUST_RECOMPUTE;
+		node.#checkedAtWriteCount = -1;
+		for (let link = node.#dependents; link !== undefined; link = link.nextDependent) {
+			const flags = link.dependent.#flags;
+			if (flags & DIRTY || !(flags & MUST_RECOMPUTE)) ReactiveNode.#invalidateAfterFailure(link.dependent);
+		}
 	}
 
 	#dependenciesChanged(): boolean {

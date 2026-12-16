@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { computed } from '@tsr-node/computed/model';
-import { signal } from '@tsr-node/signal/model';
+import { Signal, signal } from '@tsr-node/signal/model';
 import { Dialog } from '@ts/headless/dialog/model';
 import { LayerStack } from '@ts/headless/layer/model';
 import { Menu } from '@ts/headless/menu/model';
+import { WindowFrame } from '@ts/headless/window-frame/model';
 
 describe('dispose', () => {
 	it('não desliga quem ainda depende do nó nem apaga dependentes novos', () => {
@@ -52,6 +53,43 @@ describe('computed que lança', () => {
 	});
 });
 
+describe('computed que passa a ler um nó que já lança', () => {
+	it('se recupera quando a causa passa', () => {
+		const source = signal(2);
+		const enabled = signal(false);
+		const risky = computed(() => {
+			if (source() === 2) throw new Error('dois');
+			return source();
+		});
+		const chosen = computed(() => (enabled() ? risky() : 0));
+		const seen: number[] = [];
+		chosen.subscribe((value) => seen.push(value));
+		expect(() => enabled.set(true)).toThrow('dois');
+		source.set(3);
+		expect(seen).toEqual([3]);
+	});
+
+	it('se recupera quando o erro foi capturado dentro do próprio cálculo', () => {
+		const source = signal(2);
+		const risky = computed(() => {
+			if (source() === 2) throw new Error('dois');
+			return source();
+		});
+		const safe = computed(() => {
+			try {
+				return risky();
+			} catch {
+				return -1;
+			}
+		});
+		const seen: number[] = [];
+		safe.subscribe((value) => seen.push(value));
+		expect(safe()).toBe(-1);
+		source.set(3);
+		expect(seen).toEqual([3]);
+	});
+});
+
 describe('escape com controles aninhados', () => {
 	it('respeita o evento sintético que só informa por isDefaultPrevented', () => {
 		const layers = new LayerStack();
@@ -65,5 +103,34 @@ describe('escape com controles aninhados', () => {
 		dialog.keydown(event);
 		expect(menu.value()).toBe(false);
 		expect(dialog.value()).toBe(true);
+	});
+});
+
+describe('limites que encolhem', () => {
+	it('a janela é reencaixada quando a área diminui', () => {
+		const bounds = signal({ x: 0, y: 0, width: 1000, height: 800 });
+		const frame = new WindowFrame({ bounds, value: { x: 700, y: 500, width: 280, height: 200 } });
+		bounds.set({ x: 0, y: 0, width: 500, height: 400 });
+		expect(frame.value()).toEqual({ x: 220, y: 200, width: 280, height: 200 });
+		frame.dispose();
+		bounds.set({ x: 0, y: 0, width: 300, height: 300 });
+		expect(frame.value()).toEqual({ x: 220, y: 200, width: 280, height: 200 });
+	});
+});
+
+describe('escrita durante o cálculo', () => {
+	it('o computed continua notificando depois de escrever num signal via untracked', () => {
+		const source = signal(1);
+		const mirror = signal(0);
+		const derived = computed(() => {
+			const value = source();
+			Signal.untracked(() => mirror.set(value));
+			return value + mirror();
+		});
+		const seen: number[] = [];
+		derived.subscribe((value) => seen.push(value));
+		source.set(2);
+		source.set(3);
+		expect(seen.at(-1)).toBe(6);
 	});
 });

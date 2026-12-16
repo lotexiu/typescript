@@ -122,6 +122,11 @@ class WindowFrame extends Control<TRect> {
 		this.titleId = `${this.id}-title`;
 		this.#startRect = Signal.untracked(this.value);
 		this.frame = computed(() => (this.state() === 'maximized' ? (this.bounds() ?? this.value()) : this.value()));
+		this.onDispose(
+			this.bounds.subscribe((bounds) => {
+				if (bounds !== undefined && bounds.width > 0 && bounds.height > 0) this.set(Signal.untracked(this.value));
+			})
+		);
 	}
 
 	protected override normalize(next: TRect, current: TRect): TRect {
