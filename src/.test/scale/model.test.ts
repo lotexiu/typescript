@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { LinearScale } from '@ts/scale/model';
+import { LinearScale, LogScale } from '@ts/scale/model';
 import { ScaleUtils } from '@ts/scale/utils';
 
 describe('ScaleUtils', () => {
@@ -49,5 +49,25 @@ describe('LinearScale', () => {
 		const scale = LinearScale.nice([3, 97], [0, 100], 5);
 		expect(scale.domain).toEqual([0, 100]);
 		expect(scale.ticks(5)).toEqual([0, 20, 40, 60, 80, 100]);
+	});
+});
+
+describe('LogScale', () => {
+	const scale = new LogScale([20, 20000], [0, 300]);
+
+	it('gives each order of magnitude the same space, both ways', () => {
+		expect(scale.map(20)).toBeCloseTo(0, 9);
+		expect(scale.map(200)).toBeCloseTo(100, 9);
+		expect(scale.map(20000)).toBeCloseTo(300, 9);
+		expect(scale.invert(200)).toBeCloseTo(2000, 6);
+	});
+
+	it('ticks on round multiples inside the domain', () => {
+		expect(new LogScale([30, 1000], [0, 1]).ticks()).toEqual([50, 100, 200, 500, 1000]);
+		expect(new LogScale([1, 100], [0, 1]).ticks([1])).toEqual([1, 10, 100]);
+	});
+
+	it('clamps when asked to', () => {
+		expect(new LogScale([10, 100], [0, 10], { clamp: true }).map(1000)).toBe(10);
 	});
 });

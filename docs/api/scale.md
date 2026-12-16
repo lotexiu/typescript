@@ -7,6 +7,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 | Símbolo | Tipo | Resumo |
 |---|---|---|
 | [`LinearScale`](#linearscale) | classe | Maps numbers from a domain (data) to a range (pixels) in a straight line, and back — the scale behind a chart axis. A reversed range (`[height, 0]`) puts large values at the top of an SVG. |
+| [`LogScale`](#logscale) | classe | Like `LinearScale`, but equal ratios of the value take equal space: 100 → 1000 is as long as 1000 → 10000. The scale behind frequency axes and anything that spans several orders of magnitude. The domain must be positive. |
 | [`TInterval`](#tinterval) | tipo | Two numbers: the start and the end of an interval. |
 | [`TLinearScaleOptions`](#tlinearscaleoptions) | tipo | Options of a `LinearScale`. |
 | [`ScaleUtils`](#scaleutils) | classe | Round numbers for chart axes. |
@@ -15,7 +16,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 ## `LinearScale`
 
-classe · [src/scale/model.ts:12](../../src/scale/model.ts#L12)
+classe · [src/scale/model.ts:13](../../src/scale/model.ts#L13)
 
 Maps numbers from a domain (data) to a range (pixels) in a straight line, and back — the scale behind a chart axis.
 A reversed range (`[height, 0]`) puts large values at the top of an SVG.
@@ -65,6 +66,55 @@ The value for a pixel.
 #### `ticks(count?: number): number[]`
 
 Round values inside the domain.
+
+---
+
+## `LogScale`
+
+classe · [src/scale/model.ts:63](../../src/scale/model.ts#L63)
+
+Like `LinearScale`, but equal ratios of the value take equal space: 100 → 1000 is as long as 1000 → 10000. The scale behind
+frequency axes and anything that spans several orders of magnitude. The domain must be positive.
+
+```ts
+class LogScale
+```
+
+**Exemplo**
+
+```ts
+const x = new LogScale([20, 20000], [0, 300])
+x.map(200) // 100
+x.invert(200) // 2000
+```
+
+### Construtor
+
+#### `constructor(domain: TInterval, range: TInterval, options: TLinearScaleOptions = {})`
+
+### Propriedades
+
+#### `readonly domain: TInterval`
+
+Data interval, both ends above zero.
+
+#### `readonly range: TInterval`
+
+Pixel interval.
+
+### Métodos
+
+#### `map(value: number): number`
+
+The pixel for a value.
+
+#### `invert(position: number): number`
+
+The value for a pixel.
+
+#### `ticks(multiples: readonly number[] = LOG_TICK_MULTIPLES): number[]`
+
+Round values inside the domain: `multiples` of each power of ten.
 
 ---
 

@@ -4,11 +4,12 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 Tudo o que o pacote exporta, agrupado pela pasta de origem em `src/`. As assinaturas são recortadas do código; os textos vêm do JSDoc. Símbolos marcados com `@internal` ficam de fora.
 
-Cobertura de documentação: **1886/1886** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
+Cobertura de documentação: **1909/1909** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
 
 | Módulo | Símbolos | Documentados |
 |---|---|---|
 | [`aho-corasick`](aho-corasick.md) | 5 | 100% |
+| [`audio/biquad`](audio/biquad.md) | 6 | 100% |
 | [`cache`](cache.md) | 4 | 100% |
 | [`calendar`](calendar.md) | 3 | 100% |
 | [`checksum`](checksum.md) | 4 | 100% |
@@ -104,7 +105,7 @@ Cobertura de documentação: **1886/1886** (100%). Detalhes em [COVERAGE.md](../
 | [`reactive-node/computed`](reactive-node/computed.md) | 3 | 100% |
 | [`reactive-node/signal`](reactive-node/signal.md) | 3 | 100% |
 | [`result`](result.md) | 4 | 100% |
-| [`scale`](scale.md) | 4 | 100% |
+| [`scale`](scale.md) | 5 | 100% |
 | [`semaphore`](semaphore.md) | 2 | 100% |
 | [`series`](series.md) | 4 | 100% |
 | [`service`](service.md) | 5 | 100% |

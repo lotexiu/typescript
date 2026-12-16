@@ -1,3 +1,4 @@
+import { LOG_TICK_MULTIPLES } from './declarations';
 import { ScaleUtils } from './utils';
 import { TInterval, TLinearScaleOptions } from './types';
 
@@ -51,4 +52,50 @@ class LinearScale {
 	}
 }
 
-export { LinearScale };
+/**
+ * Like `LinearScale`, but equal ratios of the value take equal space: 100 → 1000 is as long as 1000 → 10000. The scale behind
+ * frequency axes and anything that spans several orders of magnitude. The domain must be positive.
+ * @example
+ * const x = new LogScale([20, 20000], [0, 300])
+ * x.map(200) // 100
+ * x.invert(200) // 2000
+ */
+class LogScale {
+	/** Data interval, both ends above zero. */
+	readonly domain: TInterval;
+	/** Pixel interval. */
+	readonly range: TInterval;
+	readonly #exponents: LinearScale;
+
+	constructor(domain: TInterval, range: TInterval, options: TLinearScaleOptions = {}) {
+		this.domain = domain;
+		this.range = range;
+		this.#exponents = new LinearScale([Math.log10(domain[0]), Math.log10(domain[1])], range, options);
+	}
+
+	/** The pixel for a value. */
+	map(value: number): number {
+		return this.#exponents.map(Math.log10(value));
+	}
+
+	/** The value for a pixel. */
+	invert(position: number): number {
+		return 10 ** this.#exponents.invert(position);
+	}
+
+	/** Round values inside the domain: `multiples` of each power of ten. */
+	ticks(multiples: readonly number[] = LOG_TICK_MULTIPLES): number[] {
+		const low = Math.min(...this.domain);
+		const high = Math.max(...this.domain);
+		const ticks: number[] = [];
+		for (let power = Math.floor(Math.log10(low)); power <= Math.floor(Math.log10(high)); power++) {
+			for (const multiple of multiples) {
+				const tick = multiple * 10 ** power;
+				if (tick >= low && tick <= high) ticks.push(tick);
+			}
+		}
+		return ticks;
+	}
+}
+
+export { LinearScale, LogScale };
