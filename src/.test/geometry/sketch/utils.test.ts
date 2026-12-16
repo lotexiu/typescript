@@ -23,12 +23,12 @@ describe('SketchUtils', () => {
 
 	it('stays near the line it follows', () => {
 		const values = numbers(SketchUtils.line({ x: 0, y: 50 }, { x: 300, y: 50 }, { jitter: 2, overshoot: 5, segmentLength: 30 }));
-		const xs = values.filter((unused, index) => index % 2 === 0);
-		const ys = values.filter((unused, index) => index % 2 === 1);
-		expect(Math.min(...xs)).toBeGreaterThanOrEqual(-8);
-		expect(Math.max(...xs)).toBeLessThanOrEqual(308);
-		expect(Math.min(...ys)).toBeGreaterThanOrEqual(46);
-		expect(Math.max(...ys)).toBeLessThanOrEqual(54);
+		const horizontal = values.filter((unused, index) => index % 2 === 0);
+		const vertical = values.filter((unused, index) => index % 2 === 1);
+		expect(Math.min(...horizontal)).toBeGreaterThanOrEqual(-8);
+		expect(Math.max(...horizontal)).toBeLessThanOrEqual(308);
+		expect(Math.min(...vertical)).toBeGreaterThanOrEqual(46);
+		expect(Math.max(...vertical)).toBeLessThanOrEqual(54);
 	});
 
 	it('gives the asked number of different variants', () => {

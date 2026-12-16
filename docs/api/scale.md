@@ -83,9 +83,9 @@ class LogScale
 **Exemplo**
 
 ```ts
-const x = new LogScale([20, 20000], [0, 300])
-x.map(200) // 100
-x.invert(200) // 2000
+const frequencyAxis = new LogScale([20, 20000], [0, 300])
+frequencyAxis.map(200) // 100
+frequencyAxis.invert(200) // 2000
 ```
 
 ### Construtor

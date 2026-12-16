@@ -56,9 +56,9 @@ class LinearScale {
  * Like `LinearScale`, but equal ratios of the value take equal space: 100 → 1000 is as long as 1000 → 10000. The scale behind
  * frequency axes and anything that spans several orders of magnitude. The domain must be positive.
  * @example
- * const x = new LogScale([20, 20000], [0, 300])
- * x.map(200) // 100
- * x.invert(200) // 2000
+ * const frequencyAxis = new LogScale([20, 20000], [0, 300])
+ * frequencyAxis.map(200) // 100
+ * frequencyAxis.invert(200) // 2000
  */
 class LogScale {
 	/** Data interval, both ends above zero. */
