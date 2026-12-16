@@ -1,11 +1,11 @@
 import { Computed, computed } from '@tsr-node/computed/model';
 import { Signal } from '@tsr-node/signal/model';
 import { TDefaultKey } from '../collection/types';
-import { KEYS } from '../declarations';
+import { KEYS, LIST_MOVE_KEYS } from '../declarations';
 import { ListControl } from '../list-control/model';
 import { TAttributes, TKeyIntent } from '../types';
 import { HeadlessUtils } from '../utils';
-import { TListboxOptions, TSelectionMode } from './types';
+import { TListboxOptions, TListboxPressOptions, TSelectionMode } from './types';
 
 /**
  * A list of options where one (`single`) or several (`multiple`) are selected; the highlight moves with arrows, Home/End and typing.
@@ -22,6 +22,7 @@ class Listbox<T, K = TDefaultKey<T>> extends ListControl<T, K, readonly K[]> {
 	readonly disallowEmpty: boolean;
 	/** Items of the selected keys. */
 	readonly selectedItems: Computed<readonly T[]>;
+	#anchor: K | undefined;
 
 	/** Selects a key (replacing the selection in single mode). */
 	readonly select = (key: K): boolean => this.act(() => this.set(this.selectionMode === 'single' ? [key] : [...Signal.untracked(this.value), key]));
@@ -34,11 +35,19 @@ class Listbox<T, K = TDefaultKey<T>> extends ListControl<T, K, readonly K[]> {
 	/** Deselects everything. */
 	readonly clearSelection = (): boolean => this.act(() => this.set([]));
 
-	/** Pointer press on an option: highlights it and selects it (toggles it in multiple mode). */
-	readonly press = (key: K): boolean => {
+	/**
+	 * Pointer press on an option: highlights it and selects it (toggles it in multiple mode). With `extend`, selects the range from the
+	 * previous press up to this key.
+	 */
+	readonly press = (key: K, options: TListboxPressOptions = {}): boolean => {
 		if (!Signal.untracked(() => this.collection.isSelectable(key))) return false;
 		return this.act(() => {
 			this.navigation.setActive(key);
+			if (options.extend === true && this.#anchor !== undefined && this.selectionMode === 'multiple') {
+				this.#selectRange(this.#anchor, key);
+				return;
+			}
+			this.#anchor = key;
 			if (this.selectionMode === 'multiple') this.toggleSelection(key);
 			else this.select(key);
 		});
@@ -107,7 +116,25 @@ class Listbox<T, K = TDefaultKey<T>> extends ListControl<T, K, readonly K[]> {
 		const active = Signal.untracked(this.navigation.active);
 		if ((event.key === KEYS.SPACE || event.key === KEYS.ENTER) && active !== undefined) return this.press(active);
 		if (this.selectionMode === 'multiple' && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') return this.selectAll();
-		return this.navigate(event);
+		const handled = this.navigate(event);
+		if (handled && event.shiftKey === true && this.selectionMode === 'multiple' && LIST_MOVE_KEYS.includes(event.key)) this.#extendFrom(active);
+		return handled;
+	}
+
+	#extendFrom(previous: K | undefined): void {
+		const target = Signal.untracked(this.navigation.active);
+		if (target === undefined) return;
+		this.#anchor ??= previous ?? target;
+		const anchor = this.#anchor;
+		this.act(() => this.#selectRange(anchor, target));
+	}
+
+	#selectRange(from: K, to: K): void {
+		const keys = Signal.untracked(this.collection.enabledKeys);
+		const start = keys.indexOf(from);
+		const end = keys.indexOf(to);
+		if (start < 0 || end < 0) return;
+		this.set([...Signal.untracked(this.value), ...keys.slice(Math.min(start, end), Math.max(start, end) + 1)]);
 	}
 }
 

@@ -9,6 +9,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 | [`Listbox`](#listbox) | classe | A list of options where one (`single`) or several (`multiple`) are selected; the highlight moves with arrows, Home/End and typing. |
 | [`TSelectionMode`](#tselectionmode) | tipo | How many options a `Listbox` keeps selected. |
 | [`TListboxOptions`](#tlistboxoptions) | tipo | Options of a `Listbox`. The value is the array of selected keys. |
+| [`TListboxPressOptions`](#tlistboxpressoptions) | tipo | How a press was made, for `Listbox.press`. |
 
 ---
 
@@ -73,9 +74,10 @@ Selects every enabled key (multiple mode).
 
 Deselects everything.
 
-#### `press(key: K): boolean`
+#### `press(key: K, options: TListboxPressOptions = {}): boolean`
 
-Pointer press on an option: highlights it and selects it (toggles it in multiple mode).
+Pointer press on an option: highlights it and selects it (toggles it in multiple mode). With `extend`, selects the range from the
+previous press up to this key.
 
 #### `parts.root(): TAttributes`
 
@@ -113,3 +115,21 @@ type TListboxOptions<T, K> = TListControlOptions<T, K, readonly K[]> & {
 	readonly disallowEmpty?: boolean;
 }
 ```
+
+---
+
+## `TListboxPressOptions`
+
+tipo · [src/headless/listbox/types.ts:15](../../../src/headless/listbox/types.ts#L15)
+
+How a press was made, for `Listbox.press`.
+
+```ts
+type TListboxPressOptions = { … }
+```
+
+### Propriedades
+
+#### `readonly extend?: boolean`
+
+Shift was held: in multiple mode, also selects everything between the previous press and this key.

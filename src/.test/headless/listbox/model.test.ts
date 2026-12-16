@@ -11,6 +11,18 @@ const sizes = [
 ];
 
 describe('Listbox', () => {
+	it('estende a seleção com o ponteiro e com shift + setas, pulando desabilitados', () => {
+		const listbox = new Listbox({ items: ['a', 'b', 'c', 'd', 'e'], selectionMode: 'multiple' });
+		listbox.press('b');
+		listbox.press('d', { extend: true });
+		expect(listbox.value()).toEqual(['b', 'c', 'd']);
+		listbox.clearSelection();
+		listbox.press('a');
+		listbox.keydown({ key: 'ArrowDown', shiftKey: true });
+		listbox.keydown({ key: 'ArrowDown', shiftKey: true });
+		expect(listbox.value()).toEqual(['a', 'b', 'c']);
+	});
+
 	it('selects one key at a time in single mode, from the keyboard', () => {
 		const listbox = new Listbox({ items: sizes, id: 'size' });
 		listbox.keydown({ key: 'ArrowDown' });

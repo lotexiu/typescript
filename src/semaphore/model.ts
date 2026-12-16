@@ -6,20 +6,42 @@ import type { TRelease, TWaiter } from './types';
  * Aceita `AbortSignal`: quem está na fila e é cancelado sai dela e rejeita com `signal.reason`.
  */
 class Semaphore {
-	/** How many holders may run at once. */
-	readonly permits: number;
+	#permits: number;
 	#available: number;
 	readonly #queue: TWaiter[] = [];
 
 	constructor(permits: number) {
-		if (!Number.isInteger(permits) || permits < 1) throw new RangeError('Semaphore: permits precisa ser um inteiro ≥ 1');
-		this.permits = permits;
+		Semaphore.#assertPermits(permits);
+		this.#permits = permits;
 		this.#available = permits;
+	}
+
+	/** How many holders may run at once. */
+	get permits(): number {
+		return this.#permits;
+	}
+
+	/**
+	 * Changes how many holders may run at once without losing who holds or waits. Raising it grants waiting requests; lowering it lets
+	 * current holders finish and only then enforces the new limit.
+	 */
+	resize(permits: number): void {
+		Semaphore.#assertPermits(permits);
+		this.#available += permits - this.#permits;
+		this.#permits = permits;
+		while (this.#available > 0 && this.#queue.length > 0) {
+			this.#available--;
+			this.#queue.shift()!.grant();
+		}
+	}
+
+	static #assertPermits(permits: number): void {
+		if (!Number.isInteger(permits) || permits < 1) throw new RangeError('Semaphore: permits precisa ser um inteiro ≥ 1');
 	}
 
 	/** Permissões livres agora. */
 	get available(): number {
-		return this.#available;
+		return Math.max(0, this.#available);
 	}
 
 	/** Quantos estão esperando. */
@@ -32,6 +54,10 @@ class Semaphore {
 		return () => {
 			if (released) return;
 			released = true;
+			if (this.#available < 0) {
+				this.#available++;
+				return;
+			}
 			const next = this.#queue.shift();
 			if (next) next.grant();
 			else this.#available++;
@@ -40,7 +66,7 @@ class Semaphore {
 
 	/** Pega uma permissão sem esperar; `undefined` se não houver. */
 	tryAcquire(): TRelease | undefined {
-		if (this.#available === 0) return undefined;
+		if (this.#available <= 0) return undefined;
 		this.#available--;
 		return this.#release();
 	}

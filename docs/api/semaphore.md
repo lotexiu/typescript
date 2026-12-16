@@ -29,7 +29,7 @@ class Semaphore
 
 ### Propriedades
 
-#### `readonly permits: number`
+#### `get permits(): number`
 
 How many holders may run at once.
 
@@ -42,6 +42,11 @@ Permissões livres agora.
 Quantos estão esperando.
 
 ### Métodos
+
+#### `resize(permits: number): void`
+
+Changes how many holders may run at once without losing who holds or waits. Raising it grants waiting requests; lowering it lets
+current holders finish and only then enforces the new limit.
 
 #### `tryAcquire(): TRelease | undefined`
 

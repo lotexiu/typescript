@@ -62,6 +62,30 @@ describe('Semaphore', () => {
 		await expect(semaphore.acquire(controller.signal)).rejects.toThrow('cancelado');
 	});
 
+	it('resize libera quem espera ao crescer', async () => {
+		const semaphore = new Semaphore(1);
+		semaphore.tryAcquire();
+		const waiting = semaphore.acquire();
+		semaphore.resize(2);
+		await waiting;
+		expect(semaphore.permits).toBe(2);
+		expect(semaphore.pending).toBe(0);
+		expect(semaphore.available).toBe(0);
+	});
+
+	it('resize para menos só vale depois que os atuais devolvem', () => {
+		const semaphore = new Semaphore(3);
+		const releases = [semaphore.tryAcquire()!, semaphore.tryAcquire()!, semaphore.tryAcquire()!];
+		semaphore.resize(1);
+		releases[0]();
+		releases[1]();
+		expect(semaphore.available).toBe(0);
+		expect(semaphore.tryAcquire()).toBeUndefined();
+		releases[2]();
+		expect(semaphore.available).toBe(1);
+		expect(() => semaphore.resize(0)).toThrow(RangeError);
+	});
+
 	it('permits inválido é recusado', () => {
 		expect(() => new Semaphore(0)).toThrow(RangeError);
 	});

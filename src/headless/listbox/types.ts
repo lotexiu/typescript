@@ -11,4 +11,10 @@ type TListboxOptions<T, K> = TListControlOptions<T, K, readonly K[]> & {
 	readonly disallowEmpty?: boolean;
 };
 
-export type { TSelectionMode, TListboxOptions };
+/** How a press was made, for `Listbox.press`. */
+type TListboxPressOptions = {
+	/** Shift was held: in multiple mode, also selects everything between the previous press and this key. */
+	readonly extend?: boolean;
+};
+
+export type { TSelectionMode, TListboxOptions, TListboxPressOptions };
