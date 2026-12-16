@@ -25,14 +25,16 @@ const Selection = {
 
 	select<T>(this: TSelection<T>, ...values: T[]): void {
 		const internal = this[INTERNAL];
+		const previousSize = internal().size;
 		values.forEach((value) => internal().add(value));
-		internal.notify();
+		if (internal().size !== previousSize) internal.notify();
 	},
 
 	deselect<T>(this: TSelection<T>, ...values: T[]): void {
 		const internal = this[INTERNAL];
+		const previousSize = internal().size;
 		values.forEach((value) => internal().delete(value));
-		internal.notify();
+		if (internal().size !== previousSize) internal.notify();
 	},
 
 	toggle<T>(this: TSelection<T>, ...values: T[]): void {
@@ -49,7 +51,9 @@ const Selection = {
 
 	set<T>(this: TSelection<T>, values: Iterable<T>): void {
 		const internal = this[INTERNAL];
-		const next = [...values];
+		const next = [...new Set(values)];
+		const previous = [...internal()];
+		if (next.length === previous.length && next.every((value, index) => Object.is(value, previous[index]))) return;
 		internal().clear();
 		next.forEach((value) => internal().add(value));
 		internal.notify();
@@ -57,6 +61,7 @@ const Selection = {
 
 	clear<T>(this: TSelection<T>): void {
 		const internal = this[INTERNAL];
+		if (internal().size === 0) return;
 		internal().clear();
 		internal.notify();
 	},

@@ -85,7 +85,7 @@ class Listbox<T, K = TDefaultKey<T>> extends ListControl<T, K, readonly K[]> {
 	};
 
 	constructor(options: TListboxOptions<T, K>) {
-		super('listbox', options, [], { orientation: 'vertical', typeahead: true });
+		super('listbox', { ...options, value: Listbox.#initialKeys(options) }, [], { orientation: 'vertical', typeahead: true });
 		this.selectionMode = options.selectionMode ?? 'single';
 		this.disallowEmpty = options.disallowEmpty ?? false;
 		this.selectedItems = computed(() =>
@@ -99,6 +99,13 @@ class Listbox<T, K = TDefaultKey<T>> extends ListControl<T, K, readonly K[]> {
 	/** Whether a key is selected. Reactive. */
 	isSelected(key: K): boolean {
 		return this.value().includes(key);
+	}
+
+	static #initialKeys<T, K>(options: TListboxOptions<T, K>) {
+		const value = options.value;
+		if (value === undefined || HeadlessUtils.isWritable<readonly K[]>(value)) return value;
+		const unique = [...new Set(value)];
+		return options.selectionMode === 'multiple' ? unique : unique.slice(-1);
 	}
 
 	protected override normalize(next: readonly K[], current: readonly K[]): readonly K[] {

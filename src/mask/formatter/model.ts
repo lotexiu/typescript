@@ -2,7 +2,7 @@ import { MaskCheckUtils } from '../checks/utils';
 import { MASK_CODECS } from '../declarations';
 import { MaskEngine } from '../engine/model';
 import { MaskNumberUtils } from '../number/utils';
-import { TMaskCheckResult, TMaskCodec, TMaskDefinition, TMaskParsed } from '../types';
+import { TMaskCheckResult, TMaskCodec, TMaskDefinition, TMaskNumber, TMaskParsed } from '../types';
 import { OK } from './declarations';
 
 /**
@@ -18,6 +18,12 @@ class MaskFormatter<T = string> {
 	) {
 		const codec = definition.codec ?? 'text';
 		this.#codec = (typeof codec === 'string' ? MASK_CODECS[codec] : codec) as TMaskCodec<T>;
+		if (definition.number) MaskFormatter.#assertNumber(definition.number);
+	}
+
+	static #assertNumber({ scale, group, groupSize }: TMaskNumber): void {
+		if (!Number.isInteger(scale) || scale < 0) throw new RangeError(`Casas decimais inválidas na máscara: ${scale}`);
+		if (group && groupSize !== undefined && (!Number.isInteger(groupSize) || groupSize < 1)) throw new RangeError(`Tamanho de grupo inválido na máscara: ${groupSize}`);
 	}
 
 	/** O padrão da definição. */
@@ -82,9 +88,10 @@ class MaskFormatter<T = string> {
 			return 0;
 		}
 		const before = this.unapply(typedText.slice(0, caret)).length;
-		if (before === 0) return 0;
-		for (let index = 1; index <= nextText.length; index++) if (this.unapply(nextText.slice(0, index)).length >= before) return index;
-		return nextText.length;
+		let position = 0;
+		while (position < nextText.length && this.unapply(nextText.slice(0, position)).length < before) position++;
+		while (position < Math.min(caret, nextText.length) && this.unapply(nextText.slice(0, position + 1)).length === before) position++;
+		return position;
 	}
 }
 

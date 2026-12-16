@@ -95,6 +95,7 @@ class CustomPalette extends Palette {
 
 	/** The color at a tone from 0 to 100 (tones between the defined ones are interpolated). */
 	get(toneStop: number): Color {
+		if (!Number.isFinite(toneStop)) throw new RangeError(`Tom inválido: ${toneStop}`);
 		let tone = this.#tones.get(toneStop);
 		if (tone === undefined) {
 			tone = this.#resolve(toneStop);
@@ -137,6 +138,7 @@ class TonalPalette<T extends ColorTypes = string, N extends string = string> ext
 
 	/** The color at a tone from 0 to 100, keeping the seed's hue and chroma (cached until the seed changes). */
 	get(toneStop: number): Color {
+		if (!Number.isFinite(toneStop)) throw new RangeError(`Tom inválido: ${toneStop}`);
 		const { seedOklch, cache } = this.#tones();
 		let tone = cache.get(toneStop);
 		if (tone === undefined) {

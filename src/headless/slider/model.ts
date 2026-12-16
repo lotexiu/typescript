@@ -48,14 +48,14 @@ class Slider extends Control<number> {
 
 	/** Starts a drag at a pointer position on the track and jumps there. */
 	readonly pointerDown = (offset: number, length: number): boolean => {
-		if (!this.setRatio(this.#pointerRatio(offset, length))) return false;
+		if (!this.#isMeasured(offset, length) || !this.setRatio(this.#pointerRatio(offset, length))) return false;
 		this.dragging.set(true);
 		return true;
 	};
 
 	/** Follows the pointer while dragging; does nothing otherwise. */
 	readonly pointerMove = (offset: number, length: number): boolean => {
-		if (!Signal.untracked(this.dragging)) return false;
+		if (!Signal.untracked(this.dragging) || !this.#isMeasured(offset, length)) return false;
 		return this.setRatio(this.#pointerRatio(offset, length));
 	};
 
@@ -98,7 +98,8 @@ class Slider extends Control<number> {
 	};
 
 	constructor(options: TSliderOptions = {}) {
-		const range = { min: options.min ?? SLIDER_DEFAULTS.MIN, max: options.max ?? SLIDER_DEFAULTS.MAX, step: options.step ?? SLIDER_DEFAULTS.STEP };
+		const min = options.min ?? SLIDER_DEFAULTS.MIN;
+		const range = { min, max: Math.max(min, options.max ?? SLIDER_DEFAULTS.MAX), step: options.step ?? SLIDER_DEFAULTS.STEP };
 		const value = typeof options.value === 'number' ? SliderUtils.normalize(options.value, range) : options.value;
 		super('slider', { ...options, value }, range.min);
 		this.range = range;
@@ -112,7 +113,9 @@ class Slider extends Control<number> {
 	}
 
 	get #step(): number {
-		return this.range.step ?? SLIDER_DEFAULTS.STEP;
+		const step = this.range.step ?? SLIDER_DEFAULTS.STEP;
+		if (step > 0) return step;
+		return (this.range.max - this.range.min) / SLIDER_DEFAULTS.CONTINUOUS_KEY_STEPS || SLIDER_DEFAULTS.STEP;
 	}
 
 	protected override normalize(next: number, current: number): number {
@@ -142,6 +145,10 @@ class Slider extends Control<number> {
 			default:
 				return false;
 		}
+	}
+
+	#isMeasured(offset: number, length: number): boolean {
+		return Number.isFinite(offset) && Number.isFinite(length) && length > 0;
 	}
 
 	#pointerRatio(offset: number, length: number): number {

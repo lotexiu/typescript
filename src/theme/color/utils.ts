@@ -20,7 +20,8 @@ class ColorUtils {
 	/** Copy of `color` with the given alpha (`0..1`). */
 	static withAlpha(color: TColor, alpha: number): TColor {
 		const copy = color.clone();
-		copy.alpha = alpha;
+		if (Number.isNaN(alpha)) throw new RangeError('Transparência inválida: NaN');
+		copy.alpha = Math.min(1, Math.max(0, alpha));
 		return copy;
 	}
 

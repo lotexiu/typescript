@@ -5,7 +5,10 @@ class VirtualizerUtils {
 	/** Where each item starts, as running totals: entry `index` is the start of item `index`, and the last entry is the total length. */
 	static offsets(count: number, sizeOf: (index: number) => number): Float64Array {
 		const offsets = new Float64Array(count + 1);
-		for (let index = 0; index < count; index += 1) offsets[index + 1] = offsets[index] + sizeOf(index);
+		for (let index = 0; index < count; index += 1) {
+			const size = sizeOf(index);
+			offsets[index + 1] = offsets[index] + (size > 0 && size < Infinity ? size : 0);
+		}
 		return offsets;
 	}
 

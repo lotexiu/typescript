@@ -38,22 +38,22 @@ class Virtualizer {
 
 	/** Sets how far the list is scrolled. */
 	readonly scroll = (offset: number): void => {
-		this.scrollOffset.set(Math.max(0, offset));
+		if (Number.isFinite(offset)) this.scrollOffset.set(Math.max(0, offset));
 	};
 
 	/** Sets the length of the visible area. */
 	readonly resize = (size: number): void => {
-		this.viewportSize.set(Math.max(0, size));
+		if (Number.isFinite(size)) this.viewportSize.set(Math.max(0, size));
 	};
 
 	constructor(options: TVirtualizerOptions) {
 		this.count = HeadlessUtils.reactive(options.count);
-		this.viewportSize = signal(options.viewportSize ?? 0);
+		this.viewportSize = signal(Virtualizer.#whole(options.viewportSize, 0));
 		this.scrollOffset = signal(0);
-		this.overscan = options.overscan ?? VIRTUALIZER_DEFAULTS.OVERSCAN;
+		this.overscan = Math.floor(Virtualizer.#whole(options.overscan, VIRTUALIZER_DEFAULTS.OVERSCAN));
 		const { itemSize } = options;
 		const sizeOf = typeof itemSize === 'function' ? itemSize : () => itemSize;
-		this.#offsets = computed(() => VirtualizerUtils.offsets(Math.max(0, Math.floor(this.count())), sizeOf));
+		this.#offsets = computed(() => VirtualizerUtils.offsets(Math.floor(Virtualizer.#whole(this.count(), 0)), sizeOf));
 		this.totalSize = computed(() => this.#offsets().at(-1) ?? 0);
 		this.range = computed(() => VirtualizerUtils.range(this.#offsets(), this.scrollOffset(), this.viewportSize(), this.overscan), (left, right) => left.first === right.first && left.last === right.last);
 		this.items = computed(() => {
@@ -65,6 +65,10 @@ class Virtualizer {
 		this.spaceAfter = computed(() => this.totalSize() - (this.#offsets()[this.range().last] ?? 0));
 	}
 
+	static #whole(value: number | undefined, fallback: number): number {
+		return value === undefined || !Number.isFinite(value) ? fallback : Math.max(0, value);
+	}
+
 	/** Where an item starts, as a scroll position. */
 	offsetOf(index: number): number {
 		const offsets = Signal.untracked(this.#offsets);
@@ -73,8 +77,9 @@ class Virtualizer {
 
 	/** Scrolls so the item is in view (`auto` moves the least, the others pin it to the start, center or end) and returns the new position. */
 	scrollToIndex(index: number, alignment: TVirtualAlignment = 'auto'): number {
+		if (!Number.isFinite(index)) return Signal.untracked(this.scrollOffset);
 		const offsets = Signal.untracked(this.#offsets);
-		const clamped = Math.min(Math.max(0, index), Math.max(0, offsets.length - 2));
+		const clamped = Math.min(Math.max(0, Math.floor(index)), Math.max(0, offsets.length - 2));
 		const start = offsets[clamped];
 		const size = offsets[clamped + 1] - start;
 		const viewport = Signal.untracked(this.viewportSize);

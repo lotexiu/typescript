@@ -49,6 +49,7 @@ class PlainTime {
 
 	/** Milissegundos desde 00:00; valores fora de um dia dão a volta. */
 	static fromMilliseconds(ms: number): PlainTime {
+		if (!Number.isFinite(ms)) throw new RangeError(`Hora inválida em milissegundos: ${ms}`);
 		const day = ((Math.trunc(ms) % MS_PER_DAY) + MS_PER_DAY) % MS_PER_DAY;
 		return new PlainTime(Math.floor(day / MS_PER_HOUR), Math.floor((day % MS_PER_HOUR) / MS_PER_MINUTE), Math.floor((day % MS_PER_MINUTE) / MS_PER_SECOND), day % MS_PER_SECOND);
 	}

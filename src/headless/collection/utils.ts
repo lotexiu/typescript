@@ -1,3 +1,4 @@
+import { StringUtils } from '@tsn-string/utils';
 import { TDescribedItem } from './types';
 
 /**
@@ -25,7 +26,7 @@ class CollectionUtils {
 	}
 
 	static startsWith(label: string, text: string): boolean {
-		return label.toLocaleLowerCase().startsWith(text.toLocaleLowerCase());
+		return StringUtils.noAccent(label).toLocaleLowerCase().startsWith(StringUtils.noAccent(text).toLocaleLowerCase());
 	}
 }
 

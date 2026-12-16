@@ -77,7 +77,7 @@ const duration: TMaskCodec<number> = {
 
 const integer: TMaskCodec<number> = {
 	parse: (unmasked) => (RegexUtils.isDigits(unmasked) ? Number(unmasked) : undefined),
-	format: (value) => (Number.isInteger(value) && value >= 0 ? String(value) : undefined),
+	format: (value) => (Number.isInteger(value) && value >= 0 ? String(BigInt(value)) : undefined),
 };
 
 const text: TMaskCodec<string> = { parse: (unmasked) => unmasked, format: (value) => value };

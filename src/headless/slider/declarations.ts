@@ -6,6 +6,7 @@ const SLIDER_DEFAULTS = {
 	MAX: 100,
 	STEP: 1,
 	STEPS_PER_LARGE_STEP: 10,
+	CONTINUOUS_KEY_STEPS: 100,
 } as const;
 
 /**

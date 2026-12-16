@@ -35,6 +35,7 @@
     "build": "pnpm clean && pnpm docs:check && vite build && pnpm dist:prepare",
     "prepare": "pnpm build",
     "test": "vitest run --passWithNoTests",
+    "check-types": "tsc -p tsconfig.json --noEmit",
     "test:watch": "vitest --passWithNoTests",
     "test:ui": "vitest --ui --passWithNoTests",
     "clean": "rm -rf dist",

@@ -77,13 +77,29 @@ class Drag extends Control<TPoint> {
 	};
 
 	constructor(options: TDragOptions = {}) {
-		super('drag', options, ORIGIN_POINT);
+		super('drag', { ...options, value: Drag.#initialPoint(options) }, ORIGIN_POINT);
 		this.bounds = HeadlessUtils.reactive(options.bounds);
 		this.size = signal(options.size ?? EMPTY_SIZE);
 		this.axis = options.axis ?? 'both';
 		this.step = options.step ?? DRAG_DEFAULTS.STEP;
 		this.largeStep = options.largeStep ?? this.step * DRAG_DEFAULTS.STEPS_PER_LARGE_STEP;
 		this.dragging = signal(false);
+		if (HeadlessUtils.isReactive(options.bounds)) {
+			this.onDispose(
+				this.bounds.subscribe((bounds) => {
+					if (bounds !== undefined && bounds.width > 0 && bounds.height > 0) this.set(Signal.untracked(this.value));
+				})
+			);
+		}
+	}
+
+	static #initialPoint(options: TDragOptions) {
+		const value = options.value;
+		if (value === undefined || HeadlessUtils.isWritable<TPoint>(value)) return value;
+		if (!Number.isFinite(value.x) || !Number.isFinite(value.y)) return ORIGIN_POINT;
+		const area = Signal.untracked(HeadlessUtils.reactive(options.bounds));
+		const bounds = area !== undefined && area.width > 0 && area.height > 0 ? area : undefined;
+		return DragUtils.constrain(value, value, { bounds, size: options.size ?? EMPTY_SIZE, axis: options.axis ?? 'both' });
 	}
 
 	protected override normalize(next: TPoint, current: TPoint): TPoint {

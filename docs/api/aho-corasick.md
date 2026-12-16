@@ -43,7 +43,7 @@ Monta o autômato. O `patternId` de cada match é o índice do padrão em `patte
 
 Procura entre `start` e `end` e devolve os matches em ordem de fim. `onMatch` é chamado a cada um (retornar `false`
 o deixa fora do resultado); `onPosition` pode pular trechos (retornar `N` avança `N` caracteres e reinicia o autômato).
-Só caracteres ASCII participam dos padrões; os demais reiniciam o autômato.
+A comparação é por unidade UTF-16: acentos e emojis casam, e maiúsculas são diferentes de minúsculas.
 
 ---
 

@@ -2,9 +2,17 @@ import type { TErr, TOk, TResult } from './types';
 
 /** Errors as values: build, transform and unwrap `{ ok, value | error }` results. */
 class ResultUtils {
+	static #describe(thrown: unknown): string {
+		try {
+			return String(thrown);
+		} catch {
+			return Object.prototype.toString.call(thrown);
+		}
+	}
+
 	/** O que foi lançado, sempre como `Error` (texto/objeto viram `Error` com `cause`). */
 	static toError(thrown: unknown): Error {
-		return thrown instanceof Error ? thrown : new Error(String(thrown), { cause: thrown });
+		return thrown instanceof Error ? thrown : new Error(ResultUtils.#describe(thrown), { cause: thrown });
 	}
 
 	/** A success. */
@@ -53,7 +61,7 @@ class ResultUtils {
 	/** Valor, ou lança o erro (um `Error` é relançado como está). */
 	static unwrap<T, E>(result: TResult<T, E>): T {
 		if (result.ok) return result.value;
-		throw result.error instanceof Error ? result.error : new Error(String(result.error), { cause: result.error });
+		throw result.error instanceof Error ? result.error : ResultUtils.toError(result.error);
 	}
 }
 

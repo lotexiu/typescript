@@ -49,7 +49,7 @@ const Selection
 
 ## `selection`
 
-função · [src/composables/selection/model.ts:68](../../../src/composables/selection/model.ts#L68)
+função · [src/composables/selection/model.ts:73](../../../src/composables/selection/model.ts#L73)
 
 Creates a `Selection`, optionally with initial values.
 

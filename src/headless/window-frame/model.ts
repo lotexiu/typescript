@@ -112,7 +112,7 @@ class WindowFrame extends Control<TRect> {
 
 	constructor(options: TWindowFrameOptions = {}) {
 		const fallback = { x: 0, y: 0, width: 480, height: 320 };
-		super('window', options, fallback);
+		super('window', { ...options, value: WindowFrame.#initialRect(options, fallback) }, fallback);
 		this.bounds = HeadlessUtils.reactive(options.bounds);
 		this.minimum = options.minimum ?? { width: WINDOW_FRAME_DEFAULTS.MINIMUM_WIDTH, height: WINDOW_FRAME_DEFAULTS.MINIMUM_HEIGHT };
 		this.resizable = options.resizable ?? true;
@@ -127,6 +127,16 @@ class WindowFrame extends Control<TRect> {
 				if (bounds !== undefined && bounds.width > 0 && bounds.height > 0) this.set(Signal.untracked(this.value));
 			})
 		);
+	}
+
+	static #initialRect(options: TWindowFrameOptions, fallback: TRect) {
+		const value = options.value ?? fallback;
+		if (HeadlessUtils.isWritable<TRect>(value)) return value;
+		if (![value.x, value.y, value.width, value.height].every(Number.isFinite)) return fallback;
+		const area = Signal.untracked(HeadlessUtils.reactive(options.bounds));
+		const bounds = area !== undefined && area.width > 0 && area.height > 0 ? area : undefined;
+		const minimum = options.minimum ?? { width: WINDOW_FRAME_DEFAULTS.MINIMUM_WIDTH, height: WINDOW_FRAME_DEFAULTS.MINIMUM_HEIGHT };
+		return WindowFrameUtils.fit(value, { bounds, minimum });
 	}
 
 	protected override normalize(next: TRect, current: TRect): TRect {

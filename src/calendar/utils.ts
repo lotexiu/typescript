@@ -10,7 +10,8 @@ class CalendarUtils {
 	static month(year: number, month: number, { weekStart = 1, weeks = FIXED_WEEKS }: TMonthGridOptions = {}): TCalendarCell[] {
 		const first = PlainDate.from({ year, month, day: 1 });
 		const lead = (first.dayOfWeek - weekStart + DAYS_PER_WEEK) % DAYS_PER_WEEK;
-		const rows = weeks === 'auto' ? Math.ceil((lead + first.daysInMonth) / DAYS_PER_WEEK) : weeks;
+		const fixed = (count: number) => (Number.isFinite(count) ? Math.max(1, Math.floor(count)) : FIXED_WEEKS);
+		const rows = weeks === 'auto' ? Math.ceil((lead + first.daysInMonth) / DAYS_PER_WEEK) : fixed(weeks);
 		const start = first.toEpochDays() - lead;
 		return Array.from({ length: rows * DAYS_PER_WEEK }, (_, index) => {
 			const date = PlainDate.fromEpochDays(start + index);
@@ -20,7 +21,7 @@ class CalendarUtils {
 
 	/** Os dias da semana (ISO) na ordem em que o cabeçalho da grade os mostra. */
 	static weekdays(weekStart: TIsoWeekday = 1): TIsoWeekday[] {
-		return Array.from({ length: DAYS_PER_WEEK }, (_, index) => (((weekStart - 1 + index) % DAYS_PER_WEEK) + 1) as TIsoWeekday);
+		return Array.from({ length: DAYS_PER_WEEK }, (_, index) => ((((weekStart - 1 + index) % DAYS_PER_WEEK + DAYS_PER_WEEK) % DAYS_PER_WEEK) + 1) as TIsoWeekday);
 	}
 
 	/** Dentro de `[min, max]` (limites opcionais, inclusivos)? */

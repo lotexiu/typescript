@@ -215,6 +215,7 @@ class Combobox<T, K = TDefaultKey<T>> extends ListControl<T, K, K | undefined> {
 				return true;
 			case KEYS.ESCAPE:
 				if (open) {
+					if (!Signal.untracked(this.isTop)) return false;
 					this.hide();
 					return true;
 				}

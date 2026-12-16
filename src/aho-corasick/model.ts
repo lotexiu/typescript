@@ -50,7 +50,7 @@ class AhoCorasick {
 				}
 				node = child;
 			}
-			node.outputs.push(patternId);
+			if (node !== root) node.outputs.push(patternId);
 		});
 
 		return root;
@@ -90,7 +90,7 @@ class AhoCorasick {
 		for (const node of nodes) for (const code of node.children.keys()) usedCodes.add(code);
 		const columns = [...usedCodes].sort((left, right) => left - right);
 		const width = columns.length;
-		const columnOf = new Int32Array(ASCII_ALPHABET_SIZE).fill(-1);
+		const columnOf = new Int32Array(Math.max(ASCII_ALPHABET_SIZE, (columns.at(-1) ?? 0) + 1)).fill(-1);
 		columns.forEach((code, column) => {
 			columnOf[code] = column;
 		});
@@ -117,7 +117,7 @@ class AhoCorasick {
 	/**
 	 * Procura entre `start` e `end` e devolve os matches em ordem de fim. `onMatch` é chamado a cada um (retornar `false`
 	 * o deixa fora do resultado); `onPosition` pode pular trechos (retornar `N` avança `N` caracteres e reinicia o autômato).
-	 * Só caracteres ASCII participam dos padrões; os demais reiniciam o autômato.
+	 * A comparação é por unidade UTF-16: acentos e emojis casam, e maiúsculas são diferentes de minúsculas.
 	 */
 	scan(text: string, hooks: TAhoCorasickScanHooks = {}, start: number = 0, end: number = text.length): TAhoCorasickMatch[] {
 		const { onPosition, onMatch } = hooks;
@@ -141,7 +141,7 @@ class AhoCorasick {
 				}
 			}
 
-			const column = code < ASCII_ALPHABET_SIZE ? columnOf[code] : -1;
+			const column = code < columnOf.length ? columnOf[code] : -1;
 			state = column < 0 ? 0 : next[state * width + column];
 
 			const ending = outputs[state];

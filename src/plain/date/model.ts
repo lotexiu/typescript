@@ -113,6 +113,7 @@ class PlainDate {
 
 	/** Anos/meses primeiro (o dia é "preso" ao último dia do mês), depois semanas/dias. */
 	add({ years = 0, months = 0, weeks = 0, days = 0 }: TDateAdd): PlainDate {
+		if (![years, months, weeks, days].every(Number.isFinite)) throw new RangeError(`Quantidade inválida para somar a uma data: ${years}a ${months}m ${weeks}s ${days}d`);
 		const totalMonths = this.year * MONTHS_PER_YEAR + (this.month - 1) + years * MONTHS_PER_YEAR + months;
 		const year = Math.floor(totalMonths / MONTHS_PER_YEAR);
 		const month = (totalMonths % MONTHS_PER_YEAR + MONTHS_PER_YEAR) % MONTHS_PER_YEAR + 1;

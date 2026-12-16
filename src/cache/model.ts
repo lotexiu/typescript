@@ -32,6 +32,7 @@ class Cache<V> {
 				this.#batchKeyCache!.set(key, new Set());
 			}
 			this.#batchKeyCache!.get(key)!.add(batchKey);
+			this.#valueCache.delete(key);
 			this.#valueCache.set(key, value[index]);
 			this.#batchKeyCache!.get(key)!.forEach((otherBatchKey) => {
 				if (otherBatchKey === batchKey) return;
@@ -41,12 +42,14 @@ class Cache<V> {
 				otherCached[otherIndex] = value[index];
 			});
 		});
+		this.#evict();
 	}
 
 	/** The values of every key in `batchKey`, from the stored batch or from the single entries. */
 	getBatch(batchKey: string): TCacheReturn<any, V> {
 		let cached: TCacheReturn<any, V> = this.#batchCache?.get(batchKey);
-		if (!cached) {
+		if (cached) this.#touch(batchKey.split(this.#options.keySeparator));
+		else {
 			cached = this.get(...(batchKey.split(this.#options.keySeparator) as TCacheGetParam));
 		}
 		return Array.isArray(cached) ? [...cached] : cached;
@@ -91,6 +94,7 @@ class Cache<V> {
 			return keys.map((key) => this.#valueCache.get(key)) as TCacheReturn<Keys, V>;
 		}
 
+		this.#touch(keys);
 		const batchKey = keys.join(this.#options.keySeparator);
 		const cached = this.#batchCache!.get(batchKey);
 		if (cached) return [...cached] as TCacheReturn<Keys, V>;
@@ -105,6 +109,16 @@ class Cache<V> {
 
 		this.#batchCache!.set(batchKey, values as V[]);
 		return [...values] as TCacheReturn<Keys, V>;
+	}
+
+	#touch(keys: readonly string[]): void {
+		if (this.#options.maxEntries === Infinity) return;
+		for (const key of keys) {
+			if (!this.#valueCache.has(key)) continue;
+			const value = this.#valueCache.get(key) as V;
+			this.#valueCache.delete(key);
+			this.#valueCache.set(key, value);
+		}
 	}
 
 	#evict(): void {

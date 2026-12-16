@@ -139,7 +139,7 @@ The color at a tone from 0 to 100 (tones between the defined ones are interpolat
 
 ## `TonalPalette`
 
-classe · [src/theme/palette/model.ts:123](../../../src/theme/palette/model.ts#L123)
+classe · [src/theme/palette/model.ts:124](../../../src/theme/palette/model.ts#L124)
 
 A palette generated from one seed color: every tone keeps the seed's hue and chroma at another lightness (OKLCH).
 Tones are cached per seed; changing `seed` recomputes them.

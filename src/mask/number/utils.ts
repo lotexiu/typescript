@@ -1,6 +1,6 @@
 import { RegexUtils } from '@tsn/regex/utils';
 import { TMaskNumber } from '../types';
-import { DEFAULT_GROUP_SIZE } from './declarations';
+import { DEFAULT_GROUP_SIZE, EXPONENT_NOTATION_START } from './declarations';
 
 /** Número "da direita para a esquerda" a partir dos dígitos digitados (`1234567`, escala 2 → `12.345,67`). Só não negativos. */
 class MaskNumberUtils {
@@ -41,7 +41,8 @@ class MaskNumberUtils {
 	/** Número → dígitos com `scale` casas; `undefined` para negativos e não finitos. */
 	static fromTyped(value: number, scale: number): string | undefined {
 		if (!Number.isFinite(value) || value < 0) return undefined;
-		return RegexUtils.trimLeadingZeros(value.toFixed(scale).replace('.', ''));
+		const digits = value >= EXPONENT_NOTATION_START ? `${BigInt(value)}${'0'.repeat(scale)}` : value.toFixed(scale).replace('.', '');
+		return RegexUtils.trimLeadingZeros(digits);
 	}
 }
 

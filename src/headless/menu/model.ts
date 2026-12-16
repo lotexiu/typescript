@@ -124,6 +124,7 @@ class Menu<T, K = TDefaultKey<T>> extends ListControl<T, K, boolean> {
 		const active = Signal.untracked(this.navigation.active);
 		switch (event.key) {
 			case KEYS.ESCAPE:
+				if (!Signal.untracked(this.isTop)) return false;
 				this.hide();
 				return true;
 			case KEYS.TAB:
