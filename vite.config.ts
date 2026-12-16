@@ -23,6 +23,7 @@ export default defineConfig({
 		dts({
 			outDirs: 'dist',
 			entryRoot: 'src',
+			compilerOptions: { declarationMap: false },
 			include: ['src'],
 			exclude: ['src/.test/**', 'src/.scripts/**'],
 			beforeWriteFile: (filePath, content) => ({ filePath, content: DeclarationSpecifierUtils.withExtensions(content) }),

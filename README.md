@@ -6,6 +6,8 @@ Primitivos universais em TypeScript, **sem framework**: estado reativo, controle
 pnpm add @lotexiu/typescript
 ```
 
+Vindo da 2.x? Veja o [guia de migração](docs/guide/migration-3.md).
+
 ## Importações
 
 Tudo sai de `@lotexiu/typescript`, e o bundler leva só o que for usado. Os subcaminhos trazem o mesmo conteúdo em recortes menores, úteis no Node sem bundler ou para deixar a dependência explícita:
