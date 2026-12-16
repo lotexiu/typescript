@@ -118,6 +118,10 @@ An inner control already handled this event; outer controls then ignore it.
 
 ### Métodos
 
+#### `isDefaultPrevented?(): boolean`
+
+Same as `defaultPrevented`, for events that keep it behind a method (React's synthetic events).
+
 #### `preventDefault?(): void`
 
 Called by a control when it handled the key.
@@ -126,7 +130,7 @@ Called by a control when it handled the key.
 
 ## `TAttributeValue`
 
-tipo · [src/headless/types.ts:37](../../src/headless/types.ts#L37)
+tipo · [src/headless/types.ts:39](../../src/headless/types.ts#L39)
 
 A value in a part's attributes; `undefined` means "leave the attribute out".
 
@@ -138,7 +142,7 @@ type TAttributeValue = string | number | undefined
 
 ## `TAttributes`
 
-tipo · [src/headless/types.ts:42](../../src/headless/types.ts#L42)
+tipo · [src/headless/types.ts:44](../../src/headless/types.ts#L44)
 
 Plain HTML attributes for one part of a control (`role`, `aria-*`, `data-*`, `id`, `tabindex`, `hidden`), named as in HTML. Adapters rename what their framework spells differently.
 
@@ -150,7 +154,7 @@ type TAttributes = Readonly<Record<string, TAttributeValue>>
 
 ## `TOrientation`
 
-tipo · [src/headless/types.ts:45](../../src/headless/types.ts#L45)
+tipo · [src/headless/types.ts:47](../../src/headless/types.ts#L47)
 
 Layout axis of a control; it decides which arrow keys move it.
 
@@ -162,7 +166,7 @@ type TOrientation = 'horizontal' | 'vertical'
 
 ## `TTextDirection`
 
-tipo · [src/headless/types.ts:48](../../src/headless/types.ts#L48)
+tipo · [src/headless/types.ts:50](../../src/headless/types.ts#L50)
 
 Reading direction; `rtl` swaps the meaning of the left and right arrows.
 

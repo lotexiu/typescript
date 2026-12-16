@@ -29,6 +29,8 @@ type TKeyIntent = {
 	readonly metaKey?: boolean;
 	/** An inner control already handled this event; outer controls then ignore it. */
 	readonly defaultPrevented?: boolean;
+	/** Same as `defaultPrevented`, for events that keep it behind a method (React's synthetic events). */
+	isDefaultPrevented?(): boolean;
 	/** Called by a control when it handled the key. */
 	preventDefault?(): void;
 };

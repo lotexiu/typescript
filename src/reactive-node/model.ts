@@ -53,7 +53,7 @@ class ReactiveNode<T> {
 	}
 
 	read(): T {
-		if (this.#compute !== undefined && this.#checkedAtWriteCount !== writeCount) this.#refresh();
+		if (this.#compute !== undefined && this.#checkedAtWriteCount !== writeCount) this.#refreshForReader();
 		if (activeDependent !== null) ReactiveNode.#link(this);
 		return this.#value;
 	}
@@ -69,13 +69,29 @@ class ReactiveNode<T> {
 		return this.#version;
 	}
 
+	#refreshForReader(): void {
+		const inCycle = (this.#flags & COMPUTING) !== 0;
+		try {
+			this.#refresh();
+		} catch (error) {
+			if (activeDependent !== null && !inCycle) ReactiveNode.#link(this);
+			throw error;
+		}
+	}
+
 	#refresh(): void {
 		if (this.#checkedAtWriteCount === writeCount) return;
 		const flags = this.#flags;
 		if (flags & COMPUTING) throw new LocaleError(SIGNAL_LOCALES, 'cycle');
-		const upToDate = !(flags & DIRTY) && this.#isObserved();
-		if (!upToDate && (flags & MUST_RECOMPUTE || this.#dependenciesChanged())) this.#recompute();
+		const upToDate = !(flags & (DIRTY | MUST_RECOMPUTE)) && this.#isObserved();
 		this.#flags &= ~DIRTY;
+		try {
+			if (!upToDate && (flags & MUST_RECOMPUTE || this.#dependenciesChanged())) this.#recompute();
+		} catch (error) {
+			this.#flags |= MUST_RECOMPUTE;
+			this.#checkedAtWriteCount = -1;
+			throw error;
+		}
 		this.#checkedAtWriteCount = writeCount;
 	}
 
@@ -292,10 +308,11 @@ class ReactiveNode<T> {
 	}
 
 	dispose(): void {
-		if (this.#isObserved()) this.#unwatchDependencies();
+		const wasObserved = this.#isObserved();
 		this.#listeners = undefined;
+		if (this.#dependents !== undefined) return;
+		if (wasObserved) this.#unwatchDependencies();
 		this.#dependencies = this.#dependenciesTail = undefined;
-		this.#dependents = this.#dependentsTail = undefined;
 		if (this.#compute !== undefined) this.#flags |= MUST_RECOMPUTE;
 		this.#checkedAtWriteCount = -1;
 	}

@@ -34,7 +34,7 @@ abstract class Control<V> {
 	 * Keyboard handler. Ignores events already handled by an inner control; calls `preventDefault` and returns `true` when it handled the key.
 	 */
 	readonly keydown = (event: TKeyIntent): boolean => {
-		if (event.defaultPrevented || !Signal.untracked(this.interactive)) return false;
+		if (event.defaultPrevented || event.isDefaultPrevented?.() || !Signal.untracked(this.interactive)) return false;
 		const handled = this.handleKey(event);
 		if (handled) event.preventDefault?.();
 		return handled;
