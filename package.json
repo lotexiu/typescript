@@ -51,6 +51,7 @@
     "@types/node": "^26.0.0",
     "@vitest/ui": "4.1.9",
     "chokidar": "^4.0.0",
+    "colorjs.io": "^0.6.1",
     "concurrently": "^9.0.0",
     "prettier": "^3.8.4",
     "tsx": "^4.19.0",
@@ -59,9 +60,6 @@
     "vite": "^8.0.16",
     "vite-plugin-dts": "^5.0.2",
     "vitest": "^4.1.9"
-  },
-  "dependencies": {
-    "colorjs.io": "^0.6.1"
   },
   "sideEffects": [
     "./dist/globals.js",
@@ -72,7 +70,7 @@
   "main": "./dist/index.cjs",
   "type": "module",
   "types": "./dist/index.d.ts",
-  "description": "Primitivos agnósticos de framework: signals, controles headless com acessibilidade, máscaras, tempo, decimais, temas com contraste, motor de gramática, animação e mais — uma dependência de runtime só (colorjs.io).",
+  "description": "Primitivos agnósticos de framework: signals, controles headless com acessibilidade, máscaras, tempo, decimais, temas com contraste, motor de gramática, animação e mais — sem dependências de runtime.",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

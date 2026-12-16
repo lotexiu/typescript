@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CustomPalette, TonalPalette } from '@ts/theme/palette/model';
-import Color from 'colorjs.io';
+import { Color } from '@ts/theme/color/model';
 
 describe('CustomPalette', () => {
 	it('resolves each tone stop from the seed hex it was given', () => {
@@ -97,7 +97,7 @@ describe('Palette.rangeTo', () => {
 		const palette = new TonalPalette('#1a5fb4', 'royal-blue');
 		const mapped = palette.rangeTo(50, 'srgb');
 		expect(mapped).toBeInstanceOf(Color);
-		expect(mapped.space.id).toBe('srgb');
+		expect(mapped.space).toBe('srgb');
 	});
 });
 
@@ -109,7 +109,7 @@ describe('Palette (any tone, onColor, derive, neutral)', () => {
 
 	it('CustomPalette interpolates tones that were not given and clamps outside the range', () => {
 		const palette = new CustomPalette('test', { 0: '#000000', 100: '#ffffff' });
-		const mid = palette.get(50).to('srgb').coords;
+		const mid = palette.get(50).to('srgb').coords.map((channel) => channel ?? 0);
 		expect(mid[0]).toBeGreaterThan(0.1);
 		expect(mid[0]).toBeLessThan(0.9);
 		expect(palette.get(0).toString({ format: 'hex' })).toBe('#000');

@@ -90,7 +90,8 @@ function buildIndex(files: TFileDoc[], entryDir: string, entryPath: string, optI
 
 	return [
 		HEADER,
-		...(imports.length ? ["// #region Required Runtime Code", ...imports] : []),
+		"// #region Required Runtime Code",
+		...imports,
 		"\n// #region Runtime Code",
 		...runtimeExports,
 		"\n// #region Typings",

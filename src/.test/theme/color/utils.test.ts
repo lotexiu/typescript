@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import Color from 'colorjs.io';
+import { Color } from '@ts/theme/color/model';
 import { ColorUtils } from '@ts/theme/color/utils';
 import { TonalPalette } from '@ts/theme/palette/model';
 

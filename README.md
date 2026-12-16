@@ -1,6 +1,6 @@
 # @lotexiu/typescript
 
-Primitivos universais em TypeScript, **sem framework**: estado reativo, controles de interface headless com acessibilidade, máscaras, tempo, decimais exatos, temas com contraste garantido, um motor de gramática, animação e geometria. Uma única dependência de runtime ([`colorjs.io`](https://colorjs.io)).
+Primitivos universais em TypeScript, **sem framework**: estado reativo, controles de interface headless com acessibilidade, máscaras, tempo, decimais exatos, temas com contraste garantido, um motor de gramática, animação e geometria. Sem dependências de runtime.
 
 ```bash
 pnpm add @lotexiu/typescript
@@ -73,7 +73,7 @@ Adaptadores: [`@lotexiu/react`](https://www.npmjs.com/package/@lotexiu/react), [
 | Máscara | `Mask.apply/unapply/valid`, `Mask.of(...)` com os três valores (mascarado, sem máscara, tipado), números, datas, checagens e cursor |
 | Tempo | `PlainDate`, `PlainTime`, `Duration` (vocabulário do Temporal, imutáveis), `CalendarUtils` |
 | Números | `Decimal` (exato, arredondamento explícito, `allocate` sem perder centavos), `MathUtils`, `NumberUtils` |
-| Tema | `Theme`, `ThemeStyle`, `PaletteFactory`, papéis com contraste mínimo (WCAG/APCA), ajustes do usuário |
+| Tema | `Theme`, `ThemeStyle`, `PaletteFactory`, `Color` (CSS Color 4), papéis com contraste mínimo (WCAG/APCA), ajustes do usuário |
 | Animação e gráficos | `Spring`, `Tween`, `EasingUtils`, `PathBuilder` (SVG/canvas), `ValueNoise` |
 | Texto e código | `StringUtils` (Unicode correto), `Parser`, `Language` + `TypescriptLang`, `AhoCorasick` |
 | Utilitários | `Random` (com semente), `IdUtils`, `ResultUtils`, `Cache`, `PriorityQueue`, `Semaphore`, `Mutex`, `ValueHistory`, `StopWatch` |

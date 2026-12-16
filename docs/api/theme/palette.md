@@ -82,7 +82,7 @@ Display name.
 `toneStop` is any number in `0..100` (it is the lightness, in percent). The `TToneStop` values
 are just the conventional stops — nothing between them is off-limits.
 
-#### `rangeTo(toneStop: number, space: string | ColorSpace = 'srgb')`
+#### `rangeTo(toneStop: number, space: TColorSpaceId = 'srgb')`
 
 The color of a tone mapped into a color space's gamut (default sRGB) and converted to it.
 
@@ -145,10 +145,10 @@ A palette generated from one seed color: every tone keeps the seed's hue and chr
 Tones are cached per seed; changing `seed` recomputes them.
 
 ```ts
-class TonalPalette<T extends ColorTypes = string, N extends string = string> extends Palette
+class TonalPalette<T extends TColorInput = string, N extends string = string> extends Palette
 ```
 
-Estende `ColorTypes`.
+Estende [`TColorInput`](color.md#tcolorinput) — os membros herdados estão documentados lá.
 
 ### Construtor
 

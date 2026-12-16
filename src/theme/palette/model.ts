@@ -1,7 +1,7 @@
 import { computed } from "@tsr-node/computed/model";
 import { Signal, signal } from "@tsr-node/signal/model";
-import Color, { ColorTypes } from "colorjs.io";
-import { ColorSpace } from "colorjs.io/fn";
+import { Color } from "../color/model";
+import type { TColorInput, TColorSpaceId } from "../color/types";
 import { MID_TONE, NEUTRAL_CHROMA, ON_COLOR_TONES, TONE_STOPS } from "./declarations";
 import { TPaletteDerive, TToneStop } from "./types";
 
@@ -21,8 +21,8 @@ abstract class Palette {
 	abstract get(toneStop: number): Color;
 
 	/** The color of a tone mapped into a color space's gamut (default sRGB) and converted to it. */
-	rangeTo(toneStop: number, space: string | ColorSpace = 'srgb') {
-		return this.get(toneStop).toGamut({ space }).to(space);
+	rangeTo(toneStop: number, space: TColorSpaceId = 'srgb') {
+		return this.get(toneStop).toGamut(space).to(space);
 	}
 
 	/**
@@ -121,7 +121,7 @@ class CustomPalette extends Palette {
  * A palette generated from one seed color: every tone keeps the seed's hue and chroma at another lightness (OKLCH).
  * Tones are cached per seed; changing `seed` recomputes them.
  */
-class TonalPalette<T extends ColorTypes = string, N extends string = string> extends Palette {
+class TonalPalette<T extends TColorInput = string, N extends string = string> extends Palette {
 	/** The seed color. Reactive: reading tones inside a `computed` tracks it. */
 	readonly seed: Signal<T>;
 	// Refeito quando a semente muda: a semente em oklch + um cache vazio, preenchido tom a tom sob demanda.

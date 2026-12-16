@@ -1,8 +1,8 @@
-import { TColor, TColorFormat, TContrastMetric } from './types';
+import { TColor, TColorFormat, TColorSpaceId, TContrastMetric } from './types';
 
 /**
- * Thin layer over `colorjs.io` — keeps the dependency behind one door and covers what palettes
- * need every time: turning a `TColor` into a string that is safe to use (always in sRGB gamut by default).
+ * Shortcuts over `Color` for what palettes need every time: turning a color into a string that is safe to use
+ * (always inside the gamut by default), changing its opacity, measuring contrast and mixing.
  */
 class ColorUtils {
 	/** `#rrggbb`, or `#rrggbbaa` when `alpha < 1`. Out-of-gamut colors are gamut-mapped, not clipped. */
@@ -33,7 +33,7 @@ class ColorUtils {
 	}
 
 	/** Interpolation between two colors (`amount` `0..1`) in a perceptual space. */
-	static mix(from: TColor, to: TColor, amount = 0.5, space = 'oklch'): TColor {
+	static mix(from: TColor, to: TColor, amount = 0.5, space: TColorSpaceId = 'oklch'): TColor {
 		return from.mix(to, amount, { space });
 	}
 }
