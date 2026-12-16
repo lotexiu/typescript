@@ -43,4 +43,9 @@ type TFileDoc = {
 	diagnostics: TDiagnostic[]
 }
 
-export type { TDocTag, TDoc, TMemberKind, TMember, TDeclaration, TGlobalAugmentation, TFileDoc }
+type TEntriesConfiguration = {
+	optIn: readonly string[]
+	subpaths: Readonly<Record<string, readonly string[]>>
+}
+
+export type { TEntriesConfiguration, TDocTag, TDoc, TMemberKind, TMember, TDeclaration, TGlobalAugmentation, TFileDoc }

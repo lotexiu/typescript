@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 // Side-effect import: this is the module that monkey-patches native prototypes
 // (Function.prototype.bind included — see the finding reported alongside this suite).
 // Kept in its own file so the global mutation doesn't leak into unrelated test files.
-import '@ts/declarations';
+import '@ts/globals';
 
 describe('global String prototype extensions', () => {
 	it('adds StringUtils methods directly on string instances', () => {

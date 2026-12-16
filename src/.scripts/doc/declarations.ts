@@ -24,4 +24,8 @@ const HIDDEN_MODIFIERS: ReadonlySet<string> = new Set(["private", "protected"])
 
 const VISIBLE_MODIFIERS: ReadonlySet<string> = new Set(["static", "readonly", "abstract", "async", "override"])
 
-export { DOC_REGEX, SIGNATURE_SINGLE_LINE_LIMIT, INITIALIZER_PREVIEW_LIMIT, HIDDEN_MODIFIERS, VISIBLE_MODIFIERS }
+const ENTRIES_DIRECTORY = "entries"
+
+const ENTRIES_FIELD = "lotexiuEntries"
+
+export { ENTRIES_DIRECTORY, ENTRIES_FIELD, DOC_REGEX, SIGNATURE_SINGLE_LINE_LIMIT, INITIALIZER_PREVIEW_LIMIT, HIDDEN_MODIFIERS, VISIBLE_MODIFIERS }

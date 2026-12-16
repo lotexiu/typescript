@@ -38,6 +38,9 @@ const PUBLISH_REGEX = {
 	LEADING_DOT_SLASH: new RegExp("^\\./"),
 	TABLE_PIPE: new RegExp("\\|", "g"),
 	WHITESPACE_RUNS: new RegExp("\\s+", "g"),
+	RELATIVE_SPECIFIER: new RegExp("(\\bfrom\\s*['\"]|\\bimport\\(\\s*['\"]|\\bimport\\s+['\"])(\\.\\.?(?:/[^'\"]*)?)(['\"])", "g"),
+	DIRECTORY_SPECIFIER: new RegExp("(^|/)\\.\\.?/?$"),
+	TRAILING_SLASH: new RegExp("/$"),
 }
 
 export { MANIFEST_FIELDS, ENTRY_FIELDS, DEPENDENCY_FIELDS, DIST_DIRECTORY, DIST_PREFIX, WORKSPACE_PROTOCOL, DEFAULT_BRANCH, PUBLISH_REGEX }

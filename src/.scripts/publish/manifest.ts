@@ -39,6 +39,7 @@ class ManifestUtils {
 	static forPublication(source: TManifest, generated: TManifest | undefined, versions: ReadonlyMap<string, string>): TManifest {
 		const manifest: Record<string, unknown> = {}
 		for (const field of MANIFEST_FIELDS) if (source[field] !== undefined) manifest[field] = source[field]
+		if (Array.isArray(source.sideEffects)) manifest.sideEffects = ManifestUtils.stripDist(source.sideEffects)
 		for (const field of ENTRY_FIELDS) {
 			const value = generated?.[field] ?? ManifestUtils.stripDist(source[field])
 			if (value !== undefined) manifest[field] = value

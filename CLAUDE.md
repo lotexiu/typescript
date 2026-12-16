@@ -50,7 +50,8 @@ src/
   natives/            — utilitários de tipos nativos (StringUtils, ObjectUtils, FunctionUtils, MathUtils, ...)
   decimal/ random/ id/ result/ checksum/ cache/ chunk/ matrix/ priority-queue/ semaphore/ mutex/ service/
   state/ (keyboard, mouse) · stopwatch/ · subscription/ · value-history/ · locale/ · global/ · time/ (legado)
-  declarations.ts     — extensões de prototype nativo (`declare global` + GlobalUtils.register)
+  globals.ts          — extensões de prototype nativo (`declare global` + GlobalUtils.register), só via `@lotexiu/typescript/globals`
+  entries/            — GERADO: recortes do index para os subcaminhos (`package.json#lotexiuEntries`)
   .scripts/doc/       — extrator, gerador de index e de docs (type-checked junto com src)
   .test/              — testes (vitest)
 ```
@@ -60,7 +61,7 @@ src/
 ## Comandos
 
 ```bash
-pnpm build          # clean + docs:check + vite build → dist/ (ESM + CJS + .d.ts único)
+pnpm build          # clean + docs:check + vite build → dist/ (um arquivo por módulo, ESM + CJS + .d.ts)
 pnpm test           # vitest run
 pnpm docs:ast       # gera src/index.ts, docs/api/, docs/COVERAGE.md e docs/DIAGNOSTICS.md
 pnpm docs:check     # idem, e falha se a gramática não entender algum trecho (usado no build)
@@ -68,6 +69,10 @@ pnpm docs:strict    # idem, e falha também se algo público ficar sem JSDoc (pa
 ```
 
 Scripts de documentação ficam em `src/.scripts/doc/` e **são** type-checked pelo `tsc -p tsconfig.json`. Não há compiler API do TypeScript em lugar nenhum. Versionamento é manual (`docs/guide/release.md`).
+
+---
+
+**Efeito colateral no import é proibido fora de `globals.ts`.** `package.json#sideEffects` só lista ele; é isso que deixa `import { signal } from '@lotexiu/typescript'` enxuto. Um registro em nível de módulo em outro arquivo seria descartado pelo bundler de quem consome.
 
 ---
 

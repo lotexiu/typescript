@@ -8,7 +8,7 @@ Ao importar a lib, estes métodos passam a existir nos tipos nativos (`declare g
 
 ## `String`
 
-[src/declarations.ts:10](../../src/declarations.ts#L10)
+[src/globals.ts:10](../../src/globals.ts#L10)
 
 - `toKebabCase: TFnDeclaration<TUString['toKebabCase']>`
 - `capitalize: TFnDeclaration<TUString['capitalize']>`
@@ -40,7 +40,7 @@ Ao importar a lib, estes métodos passam a existir nos tipos nativos (`declare g
 
 ## `Function`
 
-[src/declarations.ts:40](../../src/declarations.ts#L40)
+[src/globals.ts:40](../../src/globals.ts#L40)
 
 - `thisAsParameter<T extends TFn>(this: T): TFn`
 - `children?: TFn`
@@ -48,7 +48,7 @@ Ao importar a lib, estes métodos passam a existir nos tipos nativos (`declare g
 
 ## `Object`
 
-[src/declarations.ts:46](../../src/declarations.ts#L46)
+[src/globals.ts:46](../../src/globals.ts#L46)
 
 - `valueFromPath<const T, const Path extends TPath<T>>(this: T, path: Path): TPathValue<T, Path>`
 - `setValueFromPath<const T, const Path extends TPath<T>, const Value extends TPathValue<T, Path>>( this: T, path: Path, value: Value ): Value`
@@ -57,12 +57,12 @@ Ao importar a lib, estes métodos passam a existir nos tipos nativos (`declare g
 
 ## `ObjectConstructor`
 
-[src/declarations.ts:57](../../src/declarations.ts#L57)
+[src/globals.ts:57](../../src/globals.ts#L57)
 
 - `entries<T>(object: T): TEntriesReturn<T>`
 
 ## `Array`
 
-[src/declarations.ts:61](../../src/declarations.ts#L61)
+[src/globals.ts:61](../../src/globals.ts#L61)
 
 - `includes<U>(value: U): value is U & T`

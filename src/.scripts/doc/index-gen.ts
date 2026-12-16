@@ -1,6 +1,8 @@
+import fs from "fs"
 import path from "path"
+import { ENTRIES_DIRECTORY, ENTRIES_FIELD } from "./declarations"
 import { extractFile, walkSourceFiles } from "./extract"
-import { TFileDoc } from "./types"
+import { TEntriesConfiguration, TFileDoc } from "./types"
 import { writeIfChanged } from "./write-if-changed"
 
 /**
@@ -11,6 +13,9 @@ import { writeIfChanged } from "./write-if-changed"
  * - Arquivo com efeito colateral (`declare global`/`declare module` ou `@required`) entra
  *   como `import './arquivo'`, sem re-exportar nada.
  * - Símbolo `@internal` não entra.
+ * - `package.json#lotexiuEntries` (opcional): `optIn` lista arquivos de `src/` que ficam fora do index
+ *   (quem quiser importa pelo próprio subcaminho) e `subpaths` gera `src/entries/<nome>.ts` com o recorte
+ *   dos exports cujas pastas foram listadas.
  * - `class`/`function`/`const`/`let`/`var`/`enum` → re-export de runtime; `type`/`interface`
  *   → `export type`. Um nome com as duas formas no mesmo arquivo (ex: `type X` + `const X`)
  *   conta como runtime.
@@ -27,17 +32,27 @@ function isInternal(decl: TFileDoc["declarations"][number]): boolean {
 /** `src/mask/token/model.ts` + entryDir `src` → `./mask/token/model` */
 function importSpecifier(filePath: string, entryDir: string): string {
 	const rel = path.relative(entryDir, filePath).replace(/\\/g, "/").replace(/\.tsx?$/, "")
-	return `./${rel}`
+	return rel.startsWith("../") ? rel : `./${rel}`
+}
+
+function entriesConfiguration(projectDir: string): TEntriesConfiguration {
+	const manifest = JSON.parse(fs.readFileSync(path.join(projectDir, "package.json"), "utf-8"))
+	return { optIn: manifest[ENTRIES_FIELD]?.optIn ?? [], subpaths: manifest[ENTRIES_FIELD]?.subpaths ?? {} }
+}
+
+function isInside(filePath: string, folder: string): boolean {
+	return filePath.startsWith(`src/${folder}/`)
 }
 
 /** Monta o conteúdo do index (string, sem newline final) a partir dos arquivos já extraídos. */
-function buildIndex(files: TFileDoc[], entryDir: string, entryPath: string): string {
+function buildIndex(files: TFileDoc[], entryDir: string, entryPath: string, optIn: readonly string[] = []): string {
+	const excluded = new Set(optIn.map((name) => `src/${name}.ts`))
 	const imports: string[] = []
 	const runtimeExports: string[] = []
 	const typeExports: string[] = []
 
 	for (const file of files) {
-		if (file.path === entryPath) continue
+		if (file.path === entryPath || excluded.has(file.path) || isInside(file.path, ENTRIES_DIRECTORY)) continue
 		const spec = importSpecifier(file.path, entryDir)
 
 		if (file.sideEffect) {
@@ -75,13 +90,32 @@ function buildIndex(files: TFileDoc[], entryDir: string, entryPath: string): str
 
 	return [
 		HEADER,
-		"// #region Required Runtime Code",
-		...imports,
+		...(imports.length ? ["// #region Required Runtime Code", ...imports] : []),
 		"\n// #region Runtime Code",
 		...runtimeExports,
 		"\n// #region Typings",
 		...typeExports,
 	].join("\n")
+}
+
+function buildEntries(files: TFileDoc[], subpaths: TEntriesConfiguration["subpaths"]): Map<string, string> {
+	const entries = new Map<string, string>()
+	for (const [name, folders] of Object.entries(subpaths)) {
+		const entryPath = `src/${ENTRIES_DIRECTORY}/${name}.ts`
+		const selected = files.filter((file) => folders.some((folder) => isInside(file.path, folder)))
+		entries.set(entryPath, buildIndex(selected, `src/${ENTRIES_DIRECTORY}`, entryPath))
+	}
+	return entries
+}
+
+function writeEntries(projectDir: string, files: TFileDoc[], entry: string): boolean {
+	const { optIn, subpaths } = entriesConfiguration(projectDir)
+	const entryDir = path.dirname(entry).replace(/\\/g, "/")
+	let changed = writeIfChanged(path.join(projectDir, entry), buildIndex(files, entryDir, entry, optIn))
+	const entries = buildEntries(files, subpaths)
+	if (entries.size > 0) fs.mkdirSync(path.join(projectDir, "src", ENTRIES_DIRECTORY), { recursive: true })
+	for (const [entryPath, content] of entries) changed = writeIfChanged(path.join(projectDir, entryPath), content) || changed
+	return changed
 }
 
 /**
@@ -90,16 +124,15 @@ function buildIndex(files: TFileDoc[], entryDir: string, entryPath: string): str
  */
 function writeIndex(projectDir: string, entry = "src/index.ts"): boolean {
 	const srcDir = path.join(projectDir, "src")
-	const entryDir = path.dirname(entry).replace(/\\/g, "/")
 	const files = walkSourceFiles(srcDir).map((abs) =>
 		extractFile(abs, path.relative(projectDir, abs).replace(/\\/g, "/")),
 	)
-	const content = buildIndex(files, entryDir, entry.replace(/\\/g, "/"))
-	return writeIfChanged(path.join(projectDir, entry), content)
+	return writeEntries(projectDir, files, entry.replace(/\\/g, "/"))
 }
 
 export {
 	buildIndex,
+	writeEntries,
 	writeIndex,
 }
 

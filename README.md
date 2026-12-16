@@ -6,6 +6,28 @@ Primitivos universais em TypeScript, **sem framework**: estado reativo, controle
 pnpm add @lotexiu/typescript
 ```
 
+## Importações
+
+Tudo sai de `@lotexiu/typescript`, e o bundler leva só o que for usado. Os subcaminhos trazem o mesmo conteúdo em recortes menores, úteis no Node sem bundler ou para deixar a dependência explícita:
+
+| Subcaminho | Conteúdo |
+|---|---|
+| `@lotexiu/typescript/signals` | `signal`, `computed`, composables, `Subscription`, `ValueHistory` |
+| `@lotexiu/typescript/headless` | controles headless |
+| `@lotexiu/typescript/theme` | temas e paletas |
+| `@lotexiu/typescript/mask` | máscaras |
+| `@lotexiu/typescript/decimal` | `Decimal` |
+| `@lotexiu/typescript/time` | datas, horários, calendário, cronômetro |
+| `@lotexiu/typescript/motion` | animação, geometria, ruído, física |
+| `@lotexiu/typescript/language` | parser, gramática, busca multi-padrão |
+| `@lotexiu/typescript/natives` | utilitários de tipos nativos |
+
+Os métodos em `String`, `Object` e `Function` (`'olaMundo'.toKebabCase()`, `objeto.valueFromPath('a.b')`) são opcionais. Sem o import abaixo, nada nos prototypes é alterado, nem nos tipos:
+
+```ts
+import '@lotexiu/typescript/globals'
+```
+
 ## Estado reativo
 
 ```ts

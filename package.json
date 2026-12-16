@@ -63,7 +63,10 @@
   "dependencies": {
     "colorjs.io": "^0.6.1"
   },
-  "sideEffects": true,
+  "sideEffects": [
+    "./dist/globals.js",
+    "./dist/globals.cjs"
+  ],
   "typings": "./dist/index.d.ts",
   "module": "./dist/index.js",
   "main": "./dist/index.cjs",
@@ -76,11 +79,106 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./globals": {
+      "types": "./dist/globals.d.ts",
+      "import": "./dist/globals.js",
+      "require": "./dist/globals.cjs"
+    },
+    "./signals": {
+      "types": "./dist/entries/signals.d.ts",
+      "import": "./dist/entries/signals.js",
+      "require": "./dist/entries/signals.cjs"
+    },
+    "./headless": {
+      "types": "./dist/entries/headless.d.ts",
+      "import": "./dist/entries/headless.js",
+      "require": "./dist/entries/headless.cjs"
+    },
+    "./theme": {
+      "types": "./dist/entries/theme.d.ts",
+      "import": "./dist/entries/theme.js",
+      "require": "./dist/entries/theme.cjs"
+    },
+    "./mask": {
+      "types": "./dist/entries/mask.d.ts",
+      "import": "./dist/entries/mask.js",
+      "require": "./dist/entries/mask.cjs"
+    },
+    "./decimal": {
+      "types": "./dist/entries/decimal.d.ts",
+      "import": "./dist/entries/decimal.js",
+      "require": "./dist/entries/decimal.cjs"
+    },
+    "./time": {
+      "types": "./dist/entries/time.d.ts",
+      "import": "./dist/entries/time.js",
+      "require": "./dist/entries/time.cjs"
+    },
+    "./motion": {
+      "types": "./dist/entries/motion.d.ts",
+      "import": "./dist/entries/motion.js",
+      "require": "./dist/entries/motion.cjs"
+    },
+    "./language": {
+      "types": "./dist/entries/language.d.ts",
+      "import": "./dist/entries/language.js",
+      "require": "./dist/entries/language.cjs"
+    },
+    "./natives": {
+      "types": "./dist/entries/natives.d.ts",
+      "import": "./dist/entries/natives.js",
+      "require": "./dist/entries/natives.cjs"
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "README.md",
     "LICENSE"
-  ]
+  ],
+  "lotexiuEntries": {
+    "optIn": [
+      "globals"
+    ],
+    "subpaths": {
+      "signals": [
+        "reactive-node",
+        "composables",
+        "subscription",
+        "value-history"
+      ],
+      "headless": [
+        "headless"
+      ],
+      "theme": [
+        "theme"
+      ],
+      "mask": [
+        "mask"
+      ],
+      "decimal": [
+        "decimal"
+      ],
+      "time": [
+        "calendar",
+        "plain",
+        "stopwatch",
+        "time"
+      ],
+      "motion": [
+        "geometry",
+        "motion",
+        "noise",
+        "physics"
+      ],
+      "language": [
+        "aho-corasick",
+        "language",
+        "parser"
+      ],
+      "natives": [
+        "natives"
+      ]
+    }
+  }
 }

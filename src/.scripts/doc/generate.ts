@@ -4,7 +4,7 @@ import path from "path"
 import { ApiModel, TCoverageItem } from "./api-model"
 import { ApiRender } from "./api-render"
 import { extractFile, toPosixPath, walkSourceFiles } from "./extract"
-import { buildIndex } from "./index-gen"
+import { writeEntries } from "./index-gen"
 import { TFileDoc } from "./types"
 import { writeIfChanged } from "./write-if-changed"
 
@@ -87,7 +87,7 @@ function removeStalePages(directory: string, keep: ReadonlySet<string>): void {
 
 function main(): void {
 	const files = walkSourceFiles(SOURCE_DIRECTORY).map((absolute) => extractFile(absolute, toPosixPath(path.relative(ROOT, absolute))))
-	const indexChanged = writeIfChanged(path.join(ROOT, ENTRY), buildIndex(files, toPosixPath(path.dirname(ENTRY)), ENTRY))
+	const indexChanged = writeEntries(ROOT, files, ENTRY)
 	const diagnosticsChanged = writeIfChanged(DIAGNOSTICS_FILE, renderDiagnostics(files))
 	fs.mkdirSync(API_DIRECTORY, { recursive: true })
 	const { written, coverage } = writeApiPages(files)
