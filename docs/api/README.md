@@ -4,11 +4,12 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 Tudo o que o pacote exporta, agrupado pela pasta de origem em `src/`. As assinaturas são recortadas do código; os textos vêm do JSDoc. Símbolos marcados com `@internal` ficam de fora.
 
-Cobertura de documentação: **1944/1944** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
+Cobertura de documentação: **1967/1967** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
 
 | Módulo | Símbolos | Documentados |
 |---|---|---|
 | [`aho-corasick`](aho-corasick.md) | 5 | 100% |
+| [`audio/analog-equalizer`](audio/analog-equalizer.md) | 9 | 100% |
 | [`audio/biquad`](audio/biquad.md) | 6 | 100% |
 | [`cache`](cache.md) | 4 | 100% |
 | [`calendar`](calendar.md) | 3 | 100% |

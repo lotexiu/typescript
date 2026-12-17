@@ -3,6 +3,8 @@
 
 // #region Runtime Code
 export { AhoCorasick } from './aho-corasick/model'
+export { ANALOG_BAND_CONTROLS, ANALOG_BAND_TYPES, ANALOG_BIQUAD_TYPES, ANALOG_GAIN_TYPES } from './audio/analog-equalizer/declarations'
+export { AnalogBandUtils } from './audio/analog-equalizer/utils'
 export { BIQUAD_GAIN_TYPES, BIQUAD_TYPES } from './audio/biquad/declarations'
 export { BiquadUtils } from './audio/biquad/utils'
 export { Cache } from './cache/model'
@@ -165,6 +167,7 @@ export { ValueHistory } from './value-history/model'
 // #region Typings
 export type { TTypeOfValue, TPrimitiveTypes, TNil, TFalse, TEmpty, TNullPropagation, TNullable, TNonUndefined, TNotUnkown, TUnkown, TAs, TEquals } from './types'
 export type { TAhoCorasickMatch, TOnPositionHook, TOnMatchHook, TAhoCorasickScanHooks } from './aho-corasick/types'
+export type { TAnalogBand, TAnalogBandControl, TAnalogBandType, TAnalogBiquadConversion } from './audio/analog-equalizer/types'
 export type { TBiquadCoefficients, TBiquadFilter, TBiquadType } from './audio/biquad/types'
 export type { CacheOptions, TCacheGetParam, TCacheReturn } from './cache/types'
 export type { TCalendarCell, TMonthGridOptions } from './calendar/types'
