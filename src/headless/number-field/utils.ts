@@ -1,5 +1,6 @@
 import { STEP_PRECISION_DIGITS } from '../slider/declarations';
 import { TRange } from '../slider/types';
+import { TYPED_NUMBER_PATTERN } from './declarations';
 import { TWheelIntent } from './types';
 
 /**
@@ -8,7 +9,8 @@ import { TWheelIntent } from './types';
 class NumberFieldUtils {
 	/**
 	 * Reads a number typed by a person: ignores spaces, takes `,` or `.` as the decimal separator (when both appear, the last one is the
-	 * decimal and the other groups thousands) and the `−` sign. Returns `undefined` for empty or invalid text.
+	 * decimal and the other groups thousands), the `−` sign and an exponent (`1e3`), like the native number input. Returns `undefined` for
+	 * empty or invalid text, including the radix prefixes JavaScript would read (`0x10`, `0b1`, `0o7`) and `Infinity`.
 	 */
 	static parse(text: string): number | undefined {
 		let cleaned = Array.from(text)
@@ -23,7 +25,9 @@ class NumberFieldUtils {
 			const grouping = lastComma > lastDot ? '.' : ',';
 			cleaned = cleaned.split(grouping).join('');
 		}
-		const number = Number(cleaned.replace(',', '.'));
+		const decimal = cleaned.replace(',', '.');
+		if (!TYPED_NUMBER_PATTERN.test(decimal)) return undefined;
+		const number = Number(decimal);
 		return Number.isFinite(number) ? number : undefined;
 	}
 

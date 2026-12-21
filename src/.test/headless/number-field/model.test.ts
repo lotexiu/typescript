@@ -14,6 +14,18 @@ describe('NumberFieldUtils.parse', () => {
 		expect(NumberFieldUtils.parse('abc')).toBeUndefined();
 	});
 
+	it('takes exponents like the native number input, but not the radix prefixes of JavaScript', () => {
+		expect(NumberFieldUtils.parse('1e3')).toBe(1000);
+		expect(NumberFieldUtils.parse('2,5E-1')).toBe(0.25);
+		expect(NumberFieldUtils.parse('+7')).toBe(7);
+		expect(NumberFieldUtils.parse('0x10')).toBeUndefined();
+		expect(NumberFieldUtils.parse('0b101')).toBeUndefined();
+		expect(NumberFieldUtils.parse('0o17')).toBeUndefined();
+		expect(NumberFieldUtils.parse('Infinity')).toBeUndefined();
+		expect(NumberFieldUtils.parse('1.2.3')).toBeUndefined();
+		expect(NumberFieldUtils.parse('-')).toBeUndefined();
+	});
+
 	it('normalizes into open or closed bounds and snaps to the step', () => {
 		expect(
 			NumberFieldUtils.normalize(0.30000000000000004, { min: -Infinity, max: Infinity, step: 0.1 })
@@ -65,6 +77,19 @@ describe('NumberField', () => {
 		field.keydown({ key: 'Enter' });
 		expect(field.value()).toBe(12);
 		expect(field.keydown({ key: 'Escape' })).toBe(false);
+	});
+
+	it('leaves Enter alone when nothing was typed, so the surrounding form can submit', () => {
+		const field = new NumberField({ value: 5 });
+		let prevented = 0;
+		const enter = { key: 'Enter', preventDefault: () => prevented++ };
+		expect(field.keydown(enter)).toBe(false);
+		expect(prevented).toBe(0);
+		field.input('8');
+		expect(field.keydown(enter)).toBe(true);
+		expect(prevented).toBe(1);
+		expect(field.value()).toBe(8);
+		expect(field.keydown(enter)).toBe(false);
 	});
 
 	it('commits the draft before stepping', () => {

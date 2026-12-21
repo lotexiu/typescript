@@ -13,7 +13,7 @@ import { NumberFieldUtils } from './utils';
  * A number typed in a text input, with bounds, step, arrows and the mouse wheel.
  *
  * While the person types, `input(text)` keeps a draft and `text` shows it; `commit()` (Enter or `blur`) reads the draft and writes the
- * value, and Escape goes back. Arrows step by `step` (Shift for `largeStep`), PageUp/PageDown by `largeStep`, Home/End go to the bounds; `stepper` replaces the step for scales that are not linear.
+ * value, and Escape goes back. Enter with nothing typed is left alone, so it still submits the surrounding form. Arrows step by `step` (Shift for `largeStep`), PageUp/PageDown by `largeStep`, Home/End go to the bounds; `stepper` replaces the step for scales that are not linear.
  * The wheel, wired to `wheel(event)`, steps only while the field has focus by default, so scrolling the page past it never edits it.
  *
  * Anatomy: `parts.input()` (`role="spinbutton"`).
@@ -176,6 +176,7 @@ class NumberField extends Control<number> {
 			case KEYS.END:
 				return Number.isFinite(this.range.max) && this.act(() => this.set(this.range.max));
 			case KEYS.ENTER:
+				if (!Signal.untracked(this.editing)) return false;
 				return this.act(() => this.commit());
 			case KEYS.ESCAPE:
 				if (!Signal.untracked(this.editing)) return false;

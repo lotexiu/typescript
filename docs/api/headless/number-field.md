@@ -21,7 +21,7 @@ classe · [src/headless/number-field/model.ts:25](../../../src/headless/number-f
 A number typed in a text input, with bounds, step, arrows and the mouse wheel.
 
 While the person types, `input(text)` keeps a draft and `text` shows it; `commit()` (Enter or `blur`) reads the draft and writes the
-value, and Escape goes back. Arrows step by `step` (Shift for `largeStep`), PageUp/PageDown by `largeStep`, Home/End go to the bounds; `stepper` replaces the step for scales that are not linear.
+value, and Escape goes back. Enter with nothing typed is left alone, so it still submits the surrounding form. Arrows step by `step` (Shift for `largeStep`), PageUp/PageDown by `largeStep`, Home/End go to the bounds; `stepper` replaces the step for scales that are not linear.
 The wheel, wired to `wheel(event)`, steps only while the field has focus by default, so scrolling the page past it never edits it.
 
 Anatomy: `parts.input()` (`role="spinbutton"`).
@@ -188,7 +188,7 @@ Called when the wheel was used, so the page does not scroll.
 
 ## `NumberFieldUtils`
 
-classe · [src/headless/number-field/utils.ts:8](../../../src/headless/number-field/utils.ts#L8)
+classe · [src/headless/number-field/utils.ts:9](../../../src/headless/number-field/utils.ts#L9)
 
 Pure helpers of a `NumberField`: reading typed text and fitting a value into bounds that may be open (`-Infinity`/`Infinity`).
 
@@ -201,7 +201,8 @@ class NumberFieldUtils
 #### `static parse(text: string): number | undefined`
 
 Reads a number typed by a person: ignores spaces, takes `,` or `.` as the decimal separator (when both appear, the last one is the
-decimal and the other groups thousands) and the `−` sign. Returns `undefined` for empty or invalid text.
+decimal and the other groups thousands), the `−` sign and an exponent (`1e3`), like the native number input. Returns `undefined` for
+empty or invalid text, including the radix prefixes JavaScript would read (`0x10`, `0b1`, `0o7`) and `Infinity`.
 
 #### `static wheelDelta(event: TWheelIntent): number`
 

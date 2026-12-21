@@ -7,4 +7,9 @@ const NUMBER_FIELD_DEFAULTS = {
 	WHEEL: 'focused',
 } as const;
 
-export { NUMBER_FIELD_DEFAULTS };
+/**
+ * @internal
+ */
+const TYPED_NUMBER_PATTERN = new RegExp('^[+-]?(\\d+\\.?\\d*|\\.\\d+)(e[+-]?\\d+)?$', 'i');
+
+export { NUMBER_FIELD_DEFAULTS, TYPED_NUMBER_PATTERN };
