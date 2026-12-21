@@ -17,6 +17,11 @@ import { TMaskDefinition, TMaskNumber, TMaskRule } from './types';
  * Mask.of({ number: { scale: 2, decimal: ',', group: '.' } }).apply('1234567') // "12.345,67"
  * Mask.of({ pattern: 'NN-NN', rules: { N: { match: ['[A-Z0-9]'] } } })         // regra só desta máscara
  * ```
+ *
+ * No padrão, uma letra de regra (`0`, `A`...) é um espaço a preencher e qualquer outro caractere é literal. Para uma letra de regra
+ * aparecer como literal, escape-a com `\`: `\C\E\P 00000-000` mostra `CEP 12345-678`; `\\` é uma barra literal. O literal que abre o
+ * padrão não é editável: o que dele aparece no texto (`+55 (11`, `+5 (11`) não conta como dado. Com alternativas (`a||b`), vence a que o
+ * texto completa por inteiro; sem nenhuma completa, a que preserva mais dado (empate: a primeira listada).
  */
 class Mask {
 	static readonly #default = new MaskEngine();

@@ -20,6 +20,12 @@ const MASKS: ReadonlyArray<readonly [string, () => MaskFormatter<any>]> = [
 	['prefixo +1 (000) 000-0000', () => Mask.of<string>('+1 (000) 000-0000')],
 	['prefixo que começa com dígito 55-00-00', () => Mask.of<string>('55-00-00')],
 	['placa AAA-0000', () => Mask.of<string>('AAA-0000')],
+	['CEP com literal escapado', () => Mask.of<string>(String.raw`\C\E\P 00000-000`)],
+	['US$ com literal escapado', () => Mask.of<string>(String.raw`\U\S$ 000`)],
+	['CPF ou CNPJ', () => Mask.of<string>('000.000.000-00||00.000.000/0000-00')],
+	['CNPJ ou CPF', () => Mask.of<string>('00.000.000/0000-00||000.000.000-00')],
+	['telefone fixo ou móvel', () => Mask.of<string>('(00) 0000-0000||(00) 00000-0000')],
+	['telefone móvel ou fixo', () => Mask.of<string>('(00) 00000-0000||(00) 0000-0000')],
 	['data dmy', () => Mask.date({ order: 'dmy' })],
 	['número 2 casas', () => Mask.number({ scale: 2, decimal: ',', group: '.' })],
 ];

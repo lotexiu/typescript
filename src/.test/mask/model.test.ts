@@ -18,15 +18,9 @@ describe('Mask.apply', () => {
 		expect(Mask.apply('11987654321', '(00) 00000-0000||(00) 0000-0000')).toBe('(11) 98765-4321');
 	});
 
-	// KNOWN ISSUE (not fixed here — a tie-break heuristic question, not a one-line bug):
-	// `apply()` picks the "best" alternative by comparing raw *formatted string length*
-	// (literals included), not by which alternative actually completes without truncation.
-	// With exactly 10 digits, the complete 10-digit alternative and the truncated attempt at
-	// the 11-digit alternative tie at 14 characters, and the first-listed (truncated, "...432"
-	// instead of a full "...5432" group) one wins the strict `>` comparison. Documented as
-	// current behavior; flagged to the author rather than silently changing the heuristic.
-	it('can pick a truncated alternative over a complete one when their formatted lengths tie', () => {
-		expect(Mask.apply('1198765432', '(00) 00000-0000||(00) 0000-0000')).toBe('(11) 98765-432');
+	it('picks the alternative the text completes over a truncated one of the same formatted length', () => {
+		expect(Mask.apply('1198765432', '(00) 00000-0000||(00) 0000-0000')).toBe('(11) 9876-5432');
+		expect(Mask.apply('1198765432', '(00) 0000-0000||(00) 00000-0000')).toBe('(11) 9876-5432');
 	});
 
 	it('ignores characters already present that do not belong to any rule', () => {

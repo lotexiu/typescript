@@ -85,27 +85,55 @@ class MaskEngine {
 		const ruleTokens: TMaskRuleToken[] = [];
 		const staticTokens: TMaskStaticToken[] = [];
 		const flags = new Set<string>();
-		const addStatic = (text: string) => {
-			const token = new TMaskStaticToken(text);
+		let pendingLiteral = '';
+		const flushLiteral = () => {
+			if (pendingLiteral === '') return;
+			const token = new TMaskStaticToken(pendingLiteral);
 			tokens.push(token);
 			staticTokens.push(token);
+			pendingLiteral = '';
 		};
 
-		for (const match of pattern.matchAll(this.ruleMatcher())) {
-			const [, key, min = 1, max, star, question] = match;
-			const rule = this.#rules().get(key)!;
-			if (maskPos < match.index) addStatic(pattern.slice(maskPos, match.index));
-			maskPos = match.index + match[0].length;
+		for (const [segment, escaped] of MaskEngine.#splitEscapes(pattern)) {
+			if (escaped) {
+				pendingLiteral += segment;
+				continue;
+			}
+			maskPos = 0;
+			for (const match of segment.matchAll(this.ruleMatcher())) {
+				const [, key, min = 1, max, star, question] = match;
+				const rule = this.#rules().get(key)!;
+				pendingLiteral += segment.slice(maskPos, match.index);
+				flushLiteral();
+				maskPos = match.index + match[0].length;
 
-			const lower = question ? 0 : star ? 0 : Number(min);
-			const upper = question ? 1 : star ? Infinity : max === undefined ? Number(min) : max === '' ? Infinity : Number(max);
-			const ruleToken = new TMaskRuleToken(rule.match.join('|'), lower, upper, rule.flags);
-			tokens.push(ruleToken);
-			ruleTokens.push(ruleToken);
-			for (const flag of rule.flags ?? '') flags.add(flag);
+				const lower = question ? 0 : star ? 0 : Number(min);
+				const upper = question ? 1 : star ? Infinity : max === undefined ? Number(min) : max === '' ? Infinity : Number(max);
+				const ruleToken = new TMaskRuleToken(rule.match.join('|'), lower, upper, rule.flags);
+				tokens.push(ruleToken);
+				ruleTokens.push(ruleToken);
+				for (const flag of rule.flags ?? '') flags.add(flag);
+			}
+			pendingLiteral += segment.slice(maskPos);
 		}
-		if (maskPos < pattern.length) addStatic(pattern.slice(maskPos));
+		flushLiteral();
 		return new MaskCompiledPattern(pattern, tokens, ruleTokens, staticTokens, [...flags].join(''));
+	}
+
+	static #splitEscapes(pattern: string): Array<[string, boolean]> {
+		const segments: Array<[string, boolean]> = [];
+		let plain = '';
+		for (let index = 0; index < pattern.length; index++) {
+			if (pattern[index] !== '\\') {
+				plain += pattern[index];
+				continue;
+			}
+			if (plain !== '') segments.push([plain, false]);
+			plain = '';
+			segments.push([index + 1 < pattern.length ? pattern[++index] : '\\', true]);
+		}
+		if (plain !== '') segments.push([plain, false]);
+		return segments;
 	}
 
 	/** O mesmo padrão lido da direita para a esquerda: preencher "de trás" = preencher o padrão invertido. */
@@ -125,10 +153,16 @@ class MaskEngine {
 		return reversed ? patterns.map((pattern) => this.#reverse(pattern)) : patterns;
 	}
 
+	static readonly #literalCodePoints = new WeakMap<TMaskStaticToken, string[]>();
+
 	static #leadingLiteralLength(pattern: MaskCompiledPattern, chars: string | string[]): number {
 		const first = pattern.tokens[0];
 		if (!(first instanceof TMaskStaticToken) || first.value === '') return 0;
-		const literal = [...first.value];
+		let literal = MaskEngine.#literalCodePoints.get(first);
+		if (literal === undefined) {
+			literal = [...first.value];
+			MaskEngine.#literalCodePoints.set(first, literal);
+		}
 		if (chars[0] !== literal[0]) return 0;
 		let literalIndex = 0;
 		let length = 0;
@@ -169,6 +203,7 @@ class MaskEngine {
 	#fill(patterns: MaskCompiledPattern[], raw: string): string {
 		const rawChars = RegexUtils.hasAstralChar(raw) ? [...raw] : null;
 		let best = '';
+		let bestComplete = false;
 		for (const pattern of patterns) {
 			let formatted = '';
 			let pendingLiteral = '';
@@ -189,7 +224,11 @@ class MaskEngine {
 				index += taken.length;
 			}
 			if (!truncated) formatted += pendingLiteral;
-			if (formatted.length > best.length) best = formatted;
+			const complete = !truncated && index >= (rawChars ?? raw).length;
+			if (complete !== bestComplete ? complete : formatted.length > best.length) {
+				best = formatted;
+				bestComplete = complete;
+			}
 		}
 		return best;
 	}
