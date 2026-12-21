@@ -36,24 +36,26 @@ class FunctionUtils {
 		return rebinded;
 	}
 
-	/** Delays calling `fn` until `delay` ms have passed with no further calls — each call reschedules with the latest arguments. */
-	static debounce<Args extends any[]>(
-		fn: TFn<Args>,
-		delay: TLazy<number>
-	): TDebounceFn<Args> {
+	/** Delays calling `fn` until `delay` ms have passed with no further calls — each call reschedules with the latest arguments. `clear()` drops a pending call, `flush()` runs it now. */
+	static debounce<Args extends any[]>(fn: TFn<Args>, delay: TLazy<number>): TDebounceFn<Args> {
 		let timeoutId: Timeout | undefined;
+		let pending: (() => void) | undefined;
 		function handler(this: any, ...args: Args) {
 			handler.clear();
 			const ms = typeof delay === 'number' ? delay : delay();
 			if (ms === 0) return fn.apply(this, args);
-			timeoutId = setTimeout(() => {
-				timeoutId = undefined;
-				fn.apply(this, args);
-			}, ms);
+			pending = () => fn.apply(this, args);
+			timeoutId = setTimeout(handler.flush, ms);
 		}
 		handler.clear = () => {
 			if (timeoutId !== undefined) clearTimeout(timeoutId);
 			timeoutId = undefined;
+			pending = undefined;
+		};
+		handler.flush = () => {
+			const run = pending;
+			handler.clear();
+			run?.();
 		};
 		return handler;
 	}

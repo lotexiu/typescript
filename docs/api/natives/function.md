@@ -19,7 +19,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 | [`TConstructorInfo`](#tconstructorinfo) | tipo | Splits a constructor type into its `{ instance, parameters }` shape. |
 | [`TConstructorParameters`](#tconstructorparameters) | tipo | Extracts a constructor type's parameter tuple. |
 | [`TInstanceType`](#tinstancetype) | tipo | Extracts a constructor type's instance type — thin alias over the built-in `InstanceType`. |
-| [`TDebounceFn`](#tdebouncefn) | tipo | The wrapped function `debounce()` returns — callable like `T`, plus `clear()` to cancel a pending call. |
+| [`TDebounceFn`](#tdebouncefn) | tipo | The wrapped function `debounce()` returns — callable like `T`, plus `clear()` to cancel a pending call and `flush()` to run it immediately (nothing happens when none is pending). |
 | [`TThrottleOptions`](#tthrottleoptions) | tipo | Options for `throttle()` — `trailing` replays the last ignored call once the interval ends. |
 | [`TThrottleFn`](#tthrottlefn) | tipo | The wrapped function `throttle()` returns — callable like `T`, plus `clear()` to reset its interval tracking. |
 | [`TStepFn`](#tstepfn) | tipo | The wrapped function `step()` returns — callable like `T`, plus `clear()` to reset its call counter. |
@@ -240,10 +240,10 @@ Estende `abstract`.
 
 tipo · [src/natives/function/types.ts:75](../../../src/natives/function/types.ts#L75)
 
-The wrapped function `debounce()` returns — callable like `T`, plus `clear()` to cancel a pending call.
+The wrapped function `debounce()` returns — callable like `T`, plus `clear()` to cancel a pending call and `flush()` to run it immediately (nothing happens when none is pending).
 
 ```ts
-type TDebounceFn<Args extends any[]> = TFn<Args, void> & { clear: () => void; }
+type TDebounceFn<Args extends any[]> = TFn<Args, void> & { clear: () => void; flush: () => void; }
 ```
 
 Estende `any`.
@@ -252,7 +252,7 @@ Estende `any`.
 
 ## `TThrottleOptions`
 
-tipo · [src/natives/function/types.ts:80](../../../src/natives/function/types.ts#L80)
+tipo · [src/natives/function/types.ts:81](../../../src/natives/function/types.ts#L81)
 
 Options for `throttle()` — `trailing` replays the last ignored call once the interval ends.
 
@@ -270,7 +270,7 @@ Also run the last call that arrived during the wait. Default `false` (leading on
 
 ## `TThrottleFn`
 
-tipo · [src/natives/function/types.ts:86](../../../src/natives/function/types.ts#L86)
+tipo · [src/natives/function/types.ts:87](../../../src/natives/function/types.ts#L87)
 
 The wrapped function `throttle()` returns — callable like `T`, plus `clear()` to reset its interval tracking.
 
@@ -284,7 +284,7 @@ Estende `any`.
 
 ## `TStepFn`
 
-tipo · [src/natives/function/types.ts:91](../../../src/natives/function/types.ts#L91)
+tipo · [src/natives/function/types.ts:92](../../../src/natives/function/types.ts#L92)
 
 The wrapped function `step()` returns — callable like `T`, plus `clear()` to reset its call counter.
 
@@ -298,7 +298,7 @@ Estende `any`.
 
 ## `TOnceFn`
 
-tipo · [src/natives/function/types.ts:96](../../../src/natives/function/types.ts#L96)
+tipo · [src/natives/function/types.ts:97](../../../src/natives/function/types.ts#L97)
 
 The wrapped function `once()` returns — callable like `T`, plus `clear()` to allow it to run again.
 
@@ -312,7 +312,7 @@ Estende `any`.
 
 ## `TScheduleOnceFn`
 
-tipo · [src/natives/function/types.ts:101](../../../src/natives/function/types.ts#L101)
+tipo · [src/natives/function/types.ts:102](../../../src/natives/function/types.ts#L102)
 
 The wrapped function `scheduleOnce()` returns — `clear()` cancels a pending call, `flush()` runs it immediately (if pending) instead of waiting for the microtask.
 
@@ -334,7 +334,7 @@ Runs a pending call now instead of at the end of the microtask.
 
 ## `TMemoizeFn`
 
-tipo · [src/natives/function/types.ts:110](../../../src/natives/function/types.ts#L110)
+tipo · [src/natives/function/types.ts:111](../../../src/natives/function/types.ts#L111)
 
 A memoized function, with its `cache` exposed.
 
@@ -348,7 +348,7 @@ Estende `any`.
 
 ## `TLazy`
 
-tipo · [src/natives/function/types.ts:115](../../../src/natives/function/types.ts#L115)
+tipo · [src/natives/function/types.ts:116](../../../src/natives/function/types.ts#L116)
 
 A value, or a function that produces it when needed.
 
@@ -360,7 +360,7 @@ type TLazy<T> = (() => T) | T
 
 ## `TUpdateFn`
 
-tipo · [src/natives/function/types.ts:118](../../../src/natives/function/types.ts#L118)
+tipo · [src/natives/function/types.ts:119](../../../src/natives/function/types.ts#L119)
 
 Receives the current value and returns the next one.
 
@@ -390,9 +390,9 @@ Wraps `fn` so its `this` is passed as an explicit leading parameter instead of t
 
 Binds `this` and leading arguments like `Function.prototype.bind`, keeping a reference to the original function.
 
-#### `static debounce<Args extends any[]>( fn: TFn<Args>, delay: TLazy<number> ): TDebounceFn<Args>`
+#### `static debounce<Args extends any[]>(fn: TFn<Args>, delay: TLazy<number>): TDebounceFn<Args>`
 
-Delays calling `fn` until `delay` ms have passed with no further calls — each call reschedules with the latest arguments.
+Delays calling `fn` until `delay` ms have passed with no further calls — each call reschedules with the latest arguments. `clear()` drops a pending call, `flush()` runs it now.
 
 #### `static leadingDebounce<Args extends any[]>(fn: TFn<Args>, delay: number): TFn<Args, void>`
 

@@ -71,9 +71,10 @@ type TConstructorParameters<T> = T extends TAbstractConstructor<any, infer P> ? 
 /** Extracts a constructor type's instance type — thin alias over the built-in `InstanceType`. */
 type TInstanceType<T extends abstract new (...args: any) => any> = InstanceType<T>;
 
-/** The wrapped function `debounce()` returns — callable like `T`, plus `clear()` to cancel a pending call. */
+/** The wrapped function `debounce()` returns — callable like `T`, plus `clear()` to cancel a pending call and `flush()` to run it immediately (nothing happens when none is pending). */
 type TDebounceFn<Args extends any[]> = TFn<Args, void> & {
 	clear: () => void;
+	flush: () => void;
 };
 
 /** Options for `throttle()` — `trailing` replays the last ignored call once the interval ends. */

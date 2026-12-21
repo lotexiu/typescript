@@ -4,7 +4,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 Tudo o que o pacote exporta, agrupado pela pasta de origem em `src/`. As assinaturas são recortadas do código; os textos vêm do JSDoc. Símbolos marcados com `@internal` ficam de fora.
 
-Cobertura de documentação: **1967/1967** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
+Cobertura de documentação: **1998/1998** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
 
 | Módulo | Símbolos | Documentados |
 |---|---|---|
@@ -48,6 +48,7 @@ Cobertura de documentação: **1967/1967** (100%). Detalhes em [COVERAGE.md](../
 | [`headless/listbox`](headless/listbox.md) | 4 | 100% |
 | [`headless/menu`](headless/menu.md) | 2 | 100% |
 | [`headless/navigation`](headless/navigation.md) | 2 | 100% |
+| [`headless/number-field`](headless/number-field.md) | 5 | 100% |
 | [`headless/pagination`](headless/pagination.md) | 6 | 100% |
 | [`headless/pan-zoom`](headless/pan-zoom.md) | 4 | 100% |
 | [`headless/popover`](headless/popover.md) | 2 | 100% |

@@ -60,6 +60,20 @@ describe('FunctionUtils.debounce', () => {
 		expect(fn).not.toHaveBeenCalled();
 	});
 
+	it('flush() runs the pending call now, once, and does nothing when none is pending', () => {
+		const fn = vi.fn();
+		const debounced = FunctionUtils.debounce(fn, 100);
+		debounced.flush();
+		expect(fn).not.toHaveBeenCalled();
+		debounced('a');
+		debounced('b');
+		debounced.flush();
+		expect(fn).toHaveBeenCalledOnce();
+		expect(fn).toHaveBeenCalledWith('b');
+		vi.advanceTimersByTime(200);
+		expect(fn).toHaveBeenCalledOnce();
+	});
+
 	it('supports a dynamic delay function evaluated on each call', () => {
 		const fn = vi.fn();
 		let delay = 100;
