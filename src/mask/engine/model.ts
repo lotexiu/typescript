@@ -125,6 +125,22 @@ class MaskEngine {
 		return reversed ? patterns.map((pattern) => this.#reverse(pattern)) : patterns;
 	}
 
+	static #leadingLiteralLength(pattern: MaskCompiledPattern, chars: string | string[]): number {
+		const first = pattern.tokens[0];
+		if (!(first instanceof TMaskStaticToken) || first.value === '') return 0;
+		const literal = [...first.value];
+		if (chars[0] !== literal[0]) return 0;
+		let literalIndex = 0;
+		let length = 0;
+		while (length < chars.length) {
+			const found = literal.indexOf(chars[length], literalIndex);
+			if (found === -1) break;
+			literalIndex = found + 1;
+			length += 1;
+		}
+		return length;
+	}
+
 	/** Extrai os caracteres que as regras aceitam (na ordem em que as regras os consomem). */
 	#extract(patterns: MaskCompiledPattern[], value: string): string {
 		let best = '';
@@ -135,7 +151,7 @@ class MaskEngine {
 			let ruleIndex = 0;
 			let count = 0;
 			let raw = '';
-			for (let i = 0; i < chars.length && ruleIndex < ruleTokens.length; i++) {
+			for (let i = MaskEngine.#leadingLiteralLength(pattern, chars); i < chars.length && ruleIndex < ruleTokens.length; i++) {
 				const char = chars[i];
 				if (!ruleTokens[ruleIndex].match().test(char)) continue;
 				raw += char;
