@@ -167,6 +167,14 @@ Smallest size of the window.
 
 Whether it can be resized. Default `true`.
 
+#### `readonly snap?: boolean`
+
+Whether dragging it to an edge of the bounds snaps it. Default `false`.
+
+#### `readonly dragToRestore?: boolean`
+
+Whether dragging it by the title bar while maximized restores it. Default: the value of `snap`.
+
 #### `readonly data: Data`
 
 Attached to the managed window.

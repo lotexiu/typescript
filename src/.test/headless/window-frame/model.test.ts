@@ -117,3 +117,131 @@ describe('WindowFrame', () => {
 		expect(notes.parts.handle('se')).toMatchObject({ 'data-direction': 'se', hidden: '' });
 	});
 });
+
+describe('WindowFrame snapping', () => {
+	const drag = (frame: WindowFrame, from: { x: number; y: number }, to: { x: number; y: number }) => {
+		const started = frame.startGesture('move', from);
+		frame.pointerMove(to);
+		return started;
+	};
+
+	it('fills a zone, follows the bounds and goes back to its place', () => {
+		const area = signal(bounds);
+		const notes = new WindowFrame({ value: start, bounds: area, minimum });
+		expect(notes.place('right')).toBe(true);
+		expect(notes.frame()).toEqual({ x: 500, y: 0, width: 500, height: 600 });
+		expect(notes.value()).toEqual(start);
+		expect(notes.parts.root()['data-zone']).toBe('right');
+		area.set({ x: 0, y: 0, width: 1200, height: 700 });
+		expect(notes.frame()).toEqual({ x: 600, y: 0, width: 600, height: 700 });
+		notes.restore();
+		expect(notes.placement()).toBeUndefined();
+		expect(notes.frame()).toEqual(start);
+	});
+
+	it('goes back to the zone after maximizing or minimizing', () => {
+		const notes = new WindowFrame({ value: start, bounds });
+		notes.place('left');
+		notes.toggleMaximize();
+		expect(notes.placement()).toBe('maximized');
+		notes.toggleMaximize();
+		expect(notes.placement()).toBe('left');
+		notes.minimize();
+		notes.restore();
+		expect(notes.placement()).toBe('left');
+	});
+
+	it('walks through the placements with the arrows', () => {
+		const notes = new WindowFrame({ value: start, bounds });
+		const placements = ['ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowLeft'].map((key) => {
+			notes.placeByKey(key);
+			return notes.placement();
+		});
+		expect(placements).toEqual(['left', 'top-left', 'maximized', undefined, 'right', undefined]);
+		notes.placeByKey('ArrowDown');
+		expect(notes.state()).toBe('minimized');
+		expect(notes.placeByKey('ArrowLeft')).toBe(false);
+	});
+
+	it('previews and snaps when dragged to an edge, keeping the place it had before the drag', () => {
+		const notes = new WindowFrame({ value: start, bounds, snap: true });
+		drag(notes, { x: 250, y: 210 }, { x: 2, y: 300 });
+		expect(notes.dropRect()).toEqual({ x: 0, y: 0, width: 500, height: 600 });
+		notes.pointerUp();
+		expect(notes.dropPlacement()).toBeUndefined();
+		expect(notes.placement()).toBe('left');
+		expect(notes.value()).toEqual(start);
+	});
+
+	it('does not snap when the drag is cancelled, when it barely moved or without the option', () => {
+		const notes = new WindowFrame({ value: start, bounds, snap: true });
+		drag(notes, { x: 250, y: 210 }, { x: 2, y: 300 });
+		notes.pointerCancel();
+		expect(notes.placement()).toBeUndefined();
+		const nearTop = new WindowFrame({ value: { ...start, y: 0 }, bounds, snap: true });
+		drag(nearTop, { x: 250, y: 4 }, { x: 252, y: 5 });
+		nearTop.pointerUp();
+		expect(nearTop.placement()).toBeUndefined();
+		const plain = new WindowFrame({ value: start, bounds });
+		drag(plain, { x: 250, y: 210 }, { x: 2, y: 300 });
+		plain.pointerUp();
+		expect(plain.placement()).toBeUndefined();
+	});
+
+	it('pulls a snapped window out at its own size, with the pointer at the same share of the title bar', () => {
+		const notes = new WindowFrame({ value: start, bounds });
+		notes.place('left');
+		notes.startGesture('move', { x: 250, y: 12 });
+		notes.pointerMove({ x: 252, y: 13 });
+		expect(notes.placement()).toBe('left');
+		notes.pointerMove({ x: 400, y: 112 });
+		expect(notes.placement()).toBeUndefined();
+		expect(notes.value()).toEqual({ x: 250, y: 100, width: 300, height: 200 });
+		notes.pointerMove({ x: 420, y: 122 });
+		expect(notes.value()).toEqual({ x: 270, y: 110, width: 300, height: 200 });
+	});
+
+	it('pulls a maximized window out only when asked to, and a plain click leaves it maximized', () => {
+		const notes = new WindowFrame({ value: start, bounds, dragToRestore: true });
+		notes.maximize();
+		expect(notes.startGesture('se', { x: 0, y: 0 })).toBe(false);
+		notes.startGesture('move', { x: 500, y: 12 });
+		notes.pointerUp();
+		expect(notes.state()).toBe('maximized');
+		expect(drag(notes, { x: 500, y: 12 }, { x: 500, y: 60 })).toBe(true);
+		expect(notes.state()).toBe('normal');
+		expect(notes.value()).toEqual({ x: 350, y: 48, width: 300, height: 200 });
+		expect(new WindowFrame({ value: start, bounds, snap: true, dragToRestore: false, state: 'maximized' }).startGesture('move', { x: 0, y: 0 })).toBe(false);
+	});
+
+	it('goes back to its first place after moving from one zone to another', () => {
+		const notes = new WindowFrame({ value: start, bounds, snap: true });
+		notes.place('left');
+		drag(notes, { x: 250, y: 12 }, { x: 999, y: 300 });
+		notes.pointerUp();
+		expect(notes.placement()).toBe('right');
+		expect(notes.value()).toEqual(start);
+	});
+
+	it('resizing or using the arrows takes what is drawn as the new place', () => {
+		const notes = new WindowFrame({ value: start, bounds, step: 10 });
+		notes.place('left');
+		notes.startGesture('e', { x: 500, y: 300 });
+		notes.pointerMove({ x: 560, y: 300 });
+		expect(notes.placement()).toBeUndefined();
+		expect(notes.value()).toEqual({ x: 0, y: 0, width: 560, height: 600 });
+		notes.pointerUp();
+		notes.place('left');
+		notes.keydown({ key: 'ArrowRight' });
+		expect(notes.value()).toEqual({ x: 10, y: 0, width: 500, height: 600 });
+	});
+
+	it('refuses zones without bounds, on a fixed window and when disabled', () => {
+		expect(new WindowFrame({ value: start }).place('left')).toBe(false);
+		expect(new WindowFrame({ value: start, bounds, resizable: false }).place('left')).toBe(false);
+		expect(new WindowFrame({ value: start, bounds, disabled: true }).place('left')).toBe(false);
+		const dialog = new WindowFrame({ value: start, bounds, resizable: false, snap: true });
+		drag(dialog, { x: 250, y: 210 }, { x: 2, y: 300 });
+		expect(dialog.dropPlacement()).toBeUndefined();
+	});
+});

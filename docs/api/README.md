@@ -4,7 +4,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 Tudo o que o pacote exporta, agrupado pela pasta de origem em `src/`. As assinaturas são recortadas do código; os textos vêm do JSDoc. Símbolos marcados com `@internal` ficam de fora.
 
-Cobertura de documentação: **1998/1998** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
+Cobertura de documentação: **2014/2014** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
 
 | Módulo | Símbolos | Documentados |
 |---|---|---|
@@ -62,6 +62,7 @@ Cobertura de documentação: **1998/1998** (100%). Detalhes em [COVERAGE.md](../
 | [`headless/virtualizer`](headless/virtualizer.md) | 6 | 100% |
 | [`headless/window-frame`](headless/window-frame.md) | 7 | 100% |
 | [`headless/window-manager`](headless/window-manager.md) | 4 | 100% |
+| [`headless/window-snap`](headless/window-snap.md) | 4 | 100% |
 | [`id`](id.md) | 3 | 100% |
 | [`language`](language.md) | 17 | 100% |
 | [`language/declarations/programing/typescript`](language/declarations/programing/typescript.md) | 8 | 100% |

@@ -31,6 +31,13 @@ type TWindowFrameOptions = TControlOptions<TRect> & {
 	readonly resizable?: boolean;
 	/** Distance of one arrow key press. Default `16`. */
 	readonly step?: number;
+	/**
+	 * Whether dragging the window to an edge of the bounds snaps it on release (see `dropPlacement`). Default `false`.
+	 * `place` and `placeByKey` work either way.
+	 */
+	readonly snap?: boolean;
+	/** Whether dragging the title bar of a maximized window brings it back to its size under the pointer. Default: the value of `snap`. */
+	readonly dragToRestore?: boolean;
 };
 
 export type { TWindowState, TResizeDirection, TWindowGesture, TWindowLimits, TWindowFrameOptions };

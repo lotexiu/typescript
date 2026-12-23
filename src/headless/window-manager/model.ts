@@ -42,6 +42,8 @@ class WindowManager<Data = unknown> {
 			bounds: this.bounds,
 			minimum: options.minimum,
 			resizable: options.resizable,
+			snap: options.snap,
+			dragToRestore: options.dragToRestore,
 		});
 		const managed = { id, frame, data: options.data };
 		this.windows.set([...Signal.untracked(this.windows), managed]);

@@ -42,6 +42,7 @@ export { VirtualizerUtils } from '../headless/virtualizer/utils'
 export { WindowFrame } from '../headless/window-frame/model'
 export { WindowFrameUtils } from '../headless/window-frame/utils'
 export { WindowManager } from '../headless/window-manager/model'
+export { WindowSnapUtils } from '../headless/window-snap/utils'
 
 // #region Typings
 export type { TMaybeReactive, TWritable, TKeyIntent, TAttributeValue, TAttributes, TOrientation, TTextDirection } from '../headless/types'
@@ -70,3 +71,4 @@ export type { TTextValidator, TTextFieldOptions, TTextInputResult } from '../hea
 export type { TVirtualItem, TVirtualRange, TVirtualAlignment, TVirtualizerOptions } from '../headless/virtualizer/types'
 export type { TWindowState, TResizeDirection, TWindowGesture, TWindowLimits, TWindowFrameOptions } from '../headless/window-frame/types'
 export type { TManagedWindow, TWindowManagerOptions, TOpenWindowOptions } from '../headless/window-manager/types'
+export type { TSnapZone, TWindowPlacement, TWindowPlacementStep } from '../headless/window-snap/types'

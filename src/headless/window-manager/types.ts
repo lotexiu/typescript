@@ -30,6 +30,10 @@ type TOpenWindowOptions<Data = unknown> = {
 	readonly minimum?: TSize;
 	/** Whether it can be resized. Default `true`. */
 	readonly resizable?: boolean;
+	/** Whether dragging it to an edge of the bounds snaps it. Default `false`. */
+	readonly snap?: boolean;
+	/** Whether dragging it by the title bar while maximized restores it. Default: the value of `snap`. */
+	readonly dragToRestore?: boolean;
 	/** Attached to the managed window. */
 	readonly data: Data;
 };
