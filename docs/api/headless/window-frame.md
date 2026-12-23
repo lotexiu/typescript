@@ -80,7 +80,7 @@ What the pointer is doing to the window right now.
 
 #### `readonly zone: Signal<TSnapZone | undefined>`
 
-The zone of the bounds it is snapped to, if any. Maximizing keeps it, so restoring goes back to the zone.
+The zone of the bounds it is snapped to, if any. `maximize` keeps it, so restoring goes back to the zone; `place('maximized')` leaves it.
 
 #### `readonly placement: Computed<TWindowPlacement | undefined>`
 
@@ -124,7 +124,8 @@ Ends the gesture where the window is, without snapping (the pointer was cancelle
 #### `place(placement: TWindowPlacement): boolean`
 
 Maximizes it or snaps it to a zone of the bounds; its value stays as the place to go back to. Returns whether it did
-(zones need bounds and a resizable window).
+(zones need bounds and a resizable window). A placement replaces the one before, so restoring after `place('maximized')` goes to its
+place even when it was snapped; use `maximize` to go back to the zone instead.
 
 #### `placeByKey(key: string): boolean`
 
@@ -133,7 +134,7 @@ quarters, up maximizes, the opposite arrow restores and down minimizes. Returns 
 
 #### `maximize(): boolean`
 
-Fills the bounds.
+Fills the bounds, remembering the zone it was snapped to.
 
 #### `minimize(): boolean`
 

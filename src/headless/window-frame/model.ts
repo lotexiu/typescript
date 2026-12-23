@@ -45,7 +45,7 @@ class WindowFrame extends Control<TRect> {
 	readonly state: Signal<TWindowState>;
 	/** What the pointer is doing to the window right now. */
 	readonly gesture: Signal<TWindowGesture | undefined>;
-	/** The zone of the bounds it is snapped to, if any. Maximizing keeps it, so restoring goes back to the zone. */
+	/** The zone of the bounds it is snapped to, if any. `maximize` keeps it, so restoring goes back to the zone; `place('maximized')` leaves it. */
 	readonly zone: Signal<TSnapZone | undefined>;
 	/** How it is drawn away from its place: `maximized`, a zone, or `undefined` when it is in its place. */
 	readonly placement: Computed<TWindowPlacement | undefined>;
@@ -113,7 +113,8 @@ class WindowFrame extends Control<TRect> {
 
 	/**
 	 * Maximizes it or snaps it to a zone of the bounds; its value stays as the place to go back to. Returns whether it did
-	 * (zones need bounds and a resizable window).
+	 * (zones need bounds and a resizable window). A placement replaces the one before, so restoring after `place('maximized')` goes to its
+	 * place even when it was snapped; use `maximize` to go back to the zone instead.
 	 */
 	readonly place = (placement: TWindowPlacement): boolean => {
 		if (placement !== 'maximized' && (!this.resizable || Signal.untracked(this.bounds) === undefined)) return false;
@@ -135,7 +136,7 @@ class WindowFrame extends Control<TRect> {
 		return this.place(step);
 	};
 
-	/** Fills the bounds. */
+	/** Fills the bounds, remembering the zone it was snapped to. */
 	readonly maximize = (): boolean => this.act(() => this.state.set('maximized'));
 	/** Hides it in the taskbar, remembering whether it was maximized. */
 	readonly minimize = (): boolean =>

@@ -151,6 +151,15 @@ describe('WindowFrame snapping', () => {
 		expect(notes.placement()).toBe('left');
 	});
 
+	it('replaces the zone when placed as maximized', () => {
+		const notes = new WindowFrame({ value: start, bounds });
+		notes.place('left');
+		notes.place('maximized');
+		notes.restore();
+		expect(notes.placement()).toBeUndefined();
+		expect(notes.frame()).toEqual(start);
+	});
+
 	it('walks through the placements with the arrows', () => {
 		const notes = new WindowFrame({ value: start, bounds });
 		const placements = ['ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowLeft'].map((key) => {
