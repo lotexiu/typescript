@@ -16,8 +16,8 @@ type TExtendClass<T, E> = E extends null
 	? TClazz<T>
 	: TClazz<T&E>
 
-/** The constructor type of Node's `NodeJS.Timeout`. */
-type TTimeout = TAbstractConstructor<NodeJS.Timeout>;
+/** The constructor type of what `setTimeout` returns. */
+type TTimeout = TAbstractConstructor<ReturnType<typeof setTimeout>>;
 
 export type {
 	TPrototype,

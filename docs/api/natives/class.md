@@ -6,12 +6,12 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 | Símbolo | Tipo | Resumo |
 |---|---|---|
-| [`Timeout`](#timeout) | tipo | The real `NodeJS.Timeout` type/value pair — Node doesn't expose this constructor directly, so it's recovered from a throwaway `setTimeout` call. |
-| [`Timeout`](#timeout) | constante | The real `NodeJS.Timeout` type/value pair — Node doesn't expose this constructor directly, so it's recovered from a throwaway `setTimeout` call. |
+| [`Timeout`](#timeout) | tipo | What `setTimeout` returns where the code runs: a `Timeout` object in Node, a number in the browser. |
+| [`Timeout`](#timeout) | constante | The constructor of what `setTimeout` returns (Node doesn't expose it directly, so it's recovered from a throwaway call); `Number` in the browser. |
 | [`TPrototype`](#tprototype) | tipo | The shape of an object exposing a `constructor: TConstructor<T>`. |
 | [`TClazz`](#tclazz) | tipo | A constructable, class-like type — `TConstructor<T>` intersected with `Function`/`NewableFunction`. |
 | [`TExtendClass`](#textendclass) | tipo | `TClazz<T>`, optionally merged with `E`'s shape — for typing subclassing/mixin-style extension. |
-| [`TTimeout`](#ttimeout) | tipo | The constructor type of Node's `NodeJS.Timeout`. |
+| [`TTimeout`](#ttimeout) | tipo | The constructor type of what `setTimeout` returns. |
 | [`ClassUtils`](#classutils) | classe | Reflection over classes and instances: prototype chains, method names, mixins, cloning and binding. |
 
 ---
@@ -20,10 +20,10 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 tipo · [src/natives/class/declarations.ts:4](../../../src/natives/class/declarations.ts#L4)
 
-The real `NodeJS.Timeout` type/value pair — Node doesn't expose this constructor directly, so it's recovered from a throwaway `setTimeout` call.
+What `setTimeout` returns where the code runs: a `Timeout` object in Node, a number in the browser.
 
 ```ts
-type Timeout = NodeJS.Timeout
+type Timeout = ReturnType<typeof setTimeout>
 ```
 
 ---
@@ -32,7 +32,7 @@ type Timeout = NodeJS.Timeout
 
 constante · [src/natives/class/declarations.ts:6](../../../src/natives/class/declarations.ts#L6)
 
-The real `NodeJS.Timeout` type/value pair — Node doesn't expose this constructor directly, so it's recovered from a throwaway `setTimeout` call.
+The constructor of what `setTimeout` returns (Node doesn't expose it directly, so it's recovered from a throwaway call); `Number` in the browser.
 
 ```ts
 const Timeout = setTimeout(()=>{}).constructor as TTimeout
@@ -92,10 +92,10 @@ Estende `null`.
 
 tipo · [src/natives/class/types.ts:20](../../../src/natives/class/types.ts#L20)
 
-The constructor type of Node's `NodeJS.Timeout`.
+The constructor type of what `setTimeout` returns.
 
 ```ts
-type TTimeout = TAbstractConstructor<NodeJS.Timeout>
+type TTimeout = TAbstractConstructor<ReturnType<typeof setTimeout>>
 ```
 
 ---

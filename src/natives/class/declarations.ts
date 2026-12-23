@@ -1,8 +1,8 @@
 import { TTimeout } from "./types";
 
-/** The real `NodeJS.Timeout` type/value pair — Node doesn't expose this constructor directly, so it's recovered from a throwaway `setTimeout` call. */
-type Timeout = NodeJS.Timeout;
-/** The real `NodeJS.Timeout` type/value pair — Node doesn't expose this constructor directly, so it's recovered from a throwaway `setTimeout` call. */
+/** What `setTimeout` returns where the code runs: a `Timeout` object in Node, a number in the browser. */
+type Timeout = ReturnType<typeof setTimeout>;
+/** The constructor of what `setTimeout` returns (Node doesn't expose it directly, so it's recovered from a throwaway call); `Number` in the browser. */
 const Timeout = setTimeout(()=>{}).constructor as TTimeout;
 
 export {
