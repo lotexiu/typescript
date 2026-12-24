@@ -28,7 +28,7 @@ export type { TColor, TColorSpaceId, TColorChannels, TColorData, TColorInput, TC
 export type { TExtractedColor, TColorExtractionOptions, TAccentOptions } from '../theme/extraction/types'
 export type { TPaletteSeed, TSeedDefinition, TSeedDefinitions, TSeed, TPaletteContext, TPaletteRule, TPaletteRules } from '../theme/factory/types'
 export type { TToneStops, TToneStop, TPaletteDerive } from '../theme/palette/types'
-export type { TPresetPalette, TPresetRole, TPresetRoleRules, TPresetTones, TPresetSurfaces, TPresetAdjustments, TPresetTokenContext, TStylePresetOptions } from '../theme/preset/types'
+export type { TPresetPalette, TPresetRole, TPresetRoleRules, TPresetTones, TPresetSurfaces, TPresetAdjustment, TPresetAdjustments, TPresetTokenContext, TStylePresetOptions } from '../theme/preset/types'
 export type { TRoleContext, TRoleTone, TRoleRule, TRoleRules, TRoleNames, TRolePalettes, TRoleOptions, TRoleSuggestion, TRoleCheck, TRolesResolved } from '../theme/role/types'
 export type { TPaletteDefaults } from '../theme/style/model'
 export type { SlotColor, TStyleContext, TStyleTokens } from '../theme/style/types'
