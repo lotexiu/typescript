@@ -74,8 +74,8 @@ describe('StylePreset', () => {
 		expect(tokens.radius).toBe('0px');
 	});
 
-	it('leaves out the adjustments the style does not offer and keeps their default tokens', () => {
-		const preset = new StylePreset({ name: 'probe', accent: '#3b82f6', omitAdjustments: ['roundness', 'animated'], tokens: ({ adjustments }) => ({ spacing: adjustments.density }) });
+	it('offers exactly the adjustments a function returns and keeps the default tokens of the others', () => {
+		const preset = new StylePreset({ name: 'probe', accent: '#3b82f6', adjustments: ({ density }) => ({ density }), tokens: ({ adjustments }) => ({ spacing: adjustments.density }) });
 		const theme = new Theme({ style: preset.style });
 		const tokens = theme.tokens() as Record<string, string>;
 		expect(Object.keys(preset.style.adjustments)).toEqual(['density']);
@@ -85,11 +85,23 @@ describe('StylePreset', () => {
 		expect(() => theme.setAdjustments({ roundness: 2 } as never)).toThrow();
 	});
 
-	it('keeps an adjustment that is both left out and given', () => {
-		const roundness = { kind: 'range', label: 'Corners', default: 0, min: 0, max: 1, step: 0.5 } as const;
-		const preset = new StylePreset({ name: 'probe', accent: '#3b82f6', omitAdjustments: ['roundness'], adjustments: { roundness } });
+	it('mixes standard and own adjustments in a function', () => {
+		const frost = { kind: 'range', label: 'Frost', default: 4, min: 0, max: 8, step: 1 } as const;
+		const preset = new StylePreset({
+			name: 'probe',
+			accent: '#3b82f6',
+			adjustments: ({ roundness }) => ({ roundness: { ...roundness, label: 'Corners', default: 0 }, frost }),
+			tokens: ({ adjustments }) => ({ blur: `${adjustments.frost}px` }),
+		});
+		const tokens = new Theme({ style: preset.style }).tokens() as Record<string, string>;
 		expect(preset.style.adjustments.roundness.label).toBe('Corners');
-		expect((new Theme({ style: preset.style }).tokens() as Record<string, string>).radius).toBe('0px');
+		expect([tokens.radius, tokens.blur]).toEqual(['0px', '4px']);
+	});
+
+	it('can offer nothing to adjust', () => {
+		const preset = new StylePreset({ name: 'probe', accent: '#3b82f6', adjustments: () => ({}) });
+		expect(Object.keys(preset.style.adjustments)).toEqual([]);
+		expect((new Theme({ style: preset.style }).tokens() as Record<string, string>).gap).toBe('14px');
 	});
 
 	it('gives pure gray surfaces when asked and new palettes for another accent', () => {

@@ -80,6 +80,11 @@ class Random {
 		return min + Math.floor(this.uniform() * span);
 	}
 
+	/** Real em `[min, max)`; com os extremos invertidos, anda no sentido contrário. */
+	range(min: number, max: number): number {
+		return min + this.uniform() * (max - min);
+	}
+
 	/** `true` com probabilidade `p` (padrão 0,5). */
 	chance(probability = 0.5): boolean {
 		return this.uniform() < probability;

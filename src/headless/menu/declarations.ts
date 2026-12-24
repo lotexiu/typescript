@@ -1,0 +1,4 @@
+/** @internal */
+const SUBMENU_DELAY_MILLISECONDS = 160;
+
+export { SUBMENU_DELAY_MILLISECONDS };

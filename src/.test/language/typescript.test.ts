@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { computed } from '@tsr-node/computed/model';
+import { signal } from '@tsr-node/signal/model';
 import { TypescriptLang } from '@ts/language/declarations/programing/typescript/declarations';
 import { preferHashPrivate } from '@ts/language/declarations/programing/typescript/validations';
 import { Language } from '@ts/language/model';
@@ -71,5 +73,21 @@ describe('TypescriptLang', () => {
 
 	it('warns about TypeScript private members but not about private constructors', () => {
 		expect(problems('class A { private constructor() {} private value = 1 }')).toEqual([expect.stringMatching(/^prefer-hash-private/)]);
+	});
+});
+
+describe('Language inside a computed', () => {
+	it('analyzes without writing signals, so it follows the source', () => {
+		const source = signal('const first = 1');
+		const names = computed(() => typescript.analyze(source()).tokens.filter((token) => token.kind === 'identifier').length);
+		expect(names()).toBe(1);
+		source.set('first(second)');
+		expect(names()).toBe(2);
+	});
+
+	it('keeps each analysis independent of the next one', () => {
+		const open = typescript.analyze('if (a) {');
+		typescript.analyze('const closed = 1');
+		expect(open.diagnostics.some((diagnostic) => diagnostic.rule === 'unclosed-scope')).toBe(true);
 	});
 });

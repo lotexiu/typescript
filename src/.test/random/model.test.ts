@@ -41,6 +41,16 @@ describe('Random — comportamento', () => {
 		expect(copy.nextUint32()).not.toBe(original.nextUint32());
 	});
 
+	it('range fica entre os extremos e gasta um sorteio', () => {
+		const [random, reference] = [new Random(5), new Random(5)];
+		for (let index = 0; index < 200; index++) {
+			const value = random.range(-3, 7);
+			expect(value).toBeGreaterThanOrEqual(-3);
+			expect(value).toBeLessThan(7);
+			expect(value).toBeCloseTo(-3 + reference.uniform() * 10, 12);
+		}
+	});
+
 	it('uniform fica em [0, 1)', () => {
 		const random = new Random(1);
 		for (let i = 0; i < 2000; i++) {

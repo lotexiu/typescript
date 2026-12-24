@@ -31,6 +31,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 | [`TDiffType`](#tdifftype) | tipo | Diff entry of two non-object values. |
 | [`TDiff`](#tdiff) | tipo | Result type of a deep diff: objects keep their shape, leaves become diff entries. |
 | [`TInternal`](#tinternal) | tipo | Object carrying private state under the `INTERNAL` key. |
+| [`ObjectUtils`](#objectutils) | classe | Reading, writing and comparing plain objects, without touching `Object.prototype` (the `globals` entry offers the same as methods). |
 | [`isNull`](#isnull) | constante | Shortcuts for the `ObjectUtils` methods of the same name. |
 | [`isNullOrUndefined`](#isnullorundefined) | constante | Shortcuts for the `ObjectUtils` methods of the same name. |
 | [`json`](#json) | constante | Shortcuts for the `ObjectUtils` methods of the same name. |
@@ -415,9 +416,64 @@ The private state.
 
 ---
 
+## `ObjectUtils`
+
+classe · [src/natives/object/utils.ts:11](../../../src/natives/object/utils.ts#L11)
+
+Reading, writing and comparing plain objects, without touching `Object.prototype` (the `globals` entry offers the same as methods).
+
+```ts
+class ObjectUtils
+```
+
+**Exemplo**
+
+```ts
+ObjectUtils.valueFromPath({ user: { city: 'Recife' } }, 'user.city') // 'Recife'
+ObjectUtils.diff({ age: 30 }, { age: 31 }) // { age: ['CHANGED', 30, 31] }
+```
+
+### Estáticos
+
+#### `static valueFromPath<const T, const P extends TPath<T> | undefined>( obj: T, path?: P ): T | TPathValue<T, P>`
+
+Value at a dot-separated `path`; the object itself without a path, `undefined` when some step of the path does not exist.
+
+#### `static setValueFromPath< const T, const Path extends TPath<T>, const Value extends TPathValue<T, Path>, >(obj: T, path: Path, value: Value): Value`
+
+Writes `value` at a dot-separated `path` and returns it. The steps before the last one must exist.
+
+#### `static update<T extends object, U extends Partial<T>>(obj: T, updates: U): TAs<T, U>`
+
+Copies `updates` into `obj` and returns the same object, typed with the changes.
+
+#### `static isNullOrUndefined<T>(value: TNullable<T>): value is TNullable`
+
+Whether `value` is `null` or `undefined`.
+
+#### `static isObject(value: any): value is Object`
+
+Whether `value` is an object (arrays included), not `null` and not a function.
+
+#### `static json(obj: any, compact: boolean = true): string`
+
+`JSON.stringify` that leaves out objects already written instead of throwing on circular references; `compact: false` indents.
+
+#### `static isNull<T>(value: TNullable<T>, nullValues: any[] = []): value is TNullable`
+
+Whether `value` is `null`, `undefined` or one of `nullValues`.
+
+#### `static diff<const A extends TRecord, const B extends TRecord>( left: A, right: B ): TDiff<A, B>`
+
+What changed from `left` to `right`, key by key and in depth: `['ADDED', value]`, `['REMOVED', value]` or `['CHANGED', before, after]`.
+Keys that did not change are left out, so an empty object means "equal". Dates are compared by time; other objects without own keys
+(`Map`, `Set`…) by reference.
+
+---
+
 ## `isNull`
 
-constante · [src/natives/object/utils.ts:99](../../../src/natives/object/utils.ts#L99)
+constante · [src/natives/object/utils.ts:131](../../../src/natives/object/utils.ts#L131)
 
 Shortcuts for the `ObjectUtils` methods of the same name.
 
@@ -429,7 +485,7 @@ const isNull = ObjectUtils
 
 ## `isNullOrUndefined`
 
-constante · [src/natives/object/utils.ts:99](../../../src/natives/object/utils.ts#L99)
+constante · [src/natives/object/utils.ts:131](../../../src/natives/object/utils.ts#L131)
 
 Shortcuts for the `ObjectUtils` methods of the same name.
 
@@ -441,7 +497,7 @@ const isNullOrUndefined = ObjectUtils
 
 ## `json`
 
-constante · [src/natives/object/utils.ts:99](../../../src/natives/object/utils.ts#L99)
+constante · [src/natives/object/utils.ts:131](../../../src/natives/object/utils.ts#L131)
 
 Shortcuts for the `ObjectUtils` methods of the same name.
 
@@ -453,7 +509,7 @@ const json = ObjectUtils
 
 ## `isObject`
 
-constante · [src/natives/object/utils.ts:99](../../../src/natives/object/utils.ts#L99)
+constante · [src/natives/object/utils.ts:131](../../../src/natives/object/utils.ts#L131)
 
 Shortcuts for the `ObjectUtils` methods of the same name.
 

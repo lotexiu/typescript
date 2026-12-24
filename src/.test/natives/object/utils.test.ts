@@ -127,3 +127,42 @@ describe('ObjectUtils.diff', () => {
 		expect(ObjectUtils.diff({ a: 1 }, { a: 1 })).toEqual({});
 	});
 });
+
+describe('ObjectUtils with paths and values from outside', () => {
+	it('reads undefined when a step of the path is missing', () => {
+		expect(ObjectUtils.valueFromPath({ a: {} } as any, 'a.b.c' as any)).toBeUndefined();
+	});
+
+	it('refuses to write through the prototype', () => {
+		for (const path of ['__proto__.polluted', 'constructor.prototype.polluted']) {
+			expect(() => ObjectUtils.setValueFromPath({} as any, path as any, true as any)).toThrow(RangeError);
+		}
+		expect(({} as any).polluted).toBeUndefined();
+	});
+
+	it('answers isObject with a boolean', () => {
+		expect([isObject(null), isObject(''), isObject([]), isObject(() => 1)]).toEqual([false, false, true, false]);
+	});
+});
+
+describe('ObjectUtils.diff of nested and special values', () => {
+	it('leaves out nested objects that are equal', () => {
+		expect(ObjectUtils.diff({ a: { x: 1 }, b: [], c: {} }, { a: { x: 1 }, b: [], c: {} })).toEqual({});
+	});
+
+	it('compares dates by time', () => {
+		const before = new Date(1000);
+		const after = new Date(2000);
+		expect(ObjectUtils.diff({ at: before }, { at: new Date(1000) })).toEqual({});
+		expect(ObjectUtils.diff({ at: before }, { at: after })).toEqual({ at: ['CHANGED', before, after] });
+	});
+
+	it('does not hide a change of Map, Set or kind', () => {
+		const before = new Map([['a', 1]]);
+		const after = new Map([['a', 2]]);
+		expect(ObjectUtils.diff({ map: before, list: [] as unknown }, { map: after, list: {} as unknown })).toEqual({
+			map: ['CHANGED', before, after],
+			list: ['CHANGED', [], {}],
+		});
+	});
+});

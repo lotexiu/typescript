@@ -146,7 +146,8 @@
         "value-history"
       ],
       "headless": [
-        "headless"
+        "headless",
+        "keymap"
       ],
       "theme": [
         "theme"

@@ -1,5 +1,4 @@
 import { DefinitionUtils } from '@ts/headless/definition/utils';
-import type { TAdjustmentDefinitions } from '../adjustment/types';
 import { ColorUtils } from '../color/utils';
 import { PaletteFactory } from '../factory/model';
 import type { TPaletteSeed } from '../factory/types';
@@ -17,7 +16,7 @@ import {
 	PRESET_SURFACE_CHROMA,
 	PRESET_TONES,
 } from './declarations';
-import type { TPresetAdjustment, TPresetAdjustments, TPresetPalette, TPresetRole, TPresetRoleRules, TPresetTokenContext, TStylePresetOptions } from './types';
+import type { TPresetAdjustmentChoice, TPresetAdjustments, TPresetPalette, TPresetRole, TPresetRoleRules, TPresetTokenContext, TStylePresetOptions } from './types';
 
 /**
  * A complete `ThemeStyle` from a name and a color: roles with required contrast, roundness, density and animation adjustments, and
@@ -29,20 +28,19 @@ import type { TPresetAdjustment, TPresetAdjustments, TPresetPalette, TPresetRole
  * const theme = new Theme({ style: lavender.style, mode: 'dark' })
  * theme.palettes.set(lavender.palettes('#e8590c'))
  * @example
- * const square = new StylePreset({ name: 'square', accent: '#1a6f78', omitAdjustments: ['roundness'], tokens: () => ({ radius: '0px' }) })
+ * const square = new StylePreset({ name: 'square', accent: '#1a6f78', adjustments: ({ density }) => ({ density }), tokens: () => ({ radius: '0px' }) })
  */
 class StylePreset<
 	const Name extends string = string,
 	const Components extends Record<string, unknown> = Record<string, unknown>,
-	const Extra extends TAdjustmentDefinitions = Record<never, never>,
-	const Omitted extends TPresetAdjustment = never
+	const Choice extends TPresetAdjustmentChoice = Record<never, never>
 > {
 	/** The style, to give to a `Theme`. */
-	readonly style: ThemeStyle<Components, Name, Record<TPresetPalette, Palette>, TPresetRoleRules, TPresetAdjustments<Extra, Omitted>, Record<string, string>>;
+	readonly style: ThemeStyle<Components, Name, Record<TPresetPalette, Palette>, TPresetRoleRules, TPresetAdjustments<Choice>, Record<string, string>>;
 	/** The factory behind the palettes, with the accent as its only seed, for a UI that edits it. */
 	readonly factory;
 
-	constructor(options: TStylePresetOptions<Name, Components, Extra, Omitted>) {
+	constructor(options: TStylePresetOptions<Name, Components, Choice>) {
 		const chroma = typeof options.surfaces === 'number' ? options.surfaces : PRESET_SURFACE_CHROMA[options.surfaces ?? 'tinted'];
 		this.factory = new PaletteFactory({
 			seeds: { accent: { label: options.accentLabel ?? PRESET_ACCENT_LABEL, default: options.accent } },
@@ -54,16 +52,15 @@ class StylePreset<
 				warning: () => StylePreset.#statusPalette(options.status?.warning, PALETTES_TYPES.Basic.GOLDEN, 'warning'),
 			},
 		});
-		const omitted: readonly string[] = options.omitAdjustments ?? [];
-		const standard = Object.fromEntries(Object.entries(PRESET_ADJUSTMENTS).filter(([id]) => !omitted.includes(id)));
-		const adjustments = { ...standard, ...options.adjustments } as unknown as TPresetAdjustments<Extra, Omitted>;
+		const chosen: TPresetAdjustmentChoice | undefined = options.adjustments;
+		const adjustments = (typeof chosen === 'function' ? chosen(PRESET_ADJUSTMENTS) : { ...PRESET_ADJUSTMENTS, ...chosen }) as TPresetAdjustments<Choice>;
 		this.style = new ThemeStyle({
 			name: options.name,
 			palettes: this.factory.build() as Record<TPresetPalette, Palette>,
 			roles: StylePreset.#roles(options.tones ?? {}),
 			components: options.components ?? ({} as Components),
 			adjustments,
-			tokens: (context) => StylePreset.#tokens(context as unknown as Omit<TPresetTokenContext<Extra, Omitted>, 'color'>, options.tokens),
+			tokens: (context) => StylePreset.#tokens(context as unknown as Omit<TPresetTokenContext<Choice>, 'color'>, options.tokens),
 		});
 	}
 
@@ -104,9 +101,9 @@ class StylePreset<
 		};
 	}
 
-	static #tokens<Extra extends TAdjustmentDefinitions, Omitted extends TPresetAdjustment>(
-		context: Omit<TPresetTokenContext<Extra, Omitted>, 'color'>,
-		extra: ((context: TPresetTokenContext<Extra, Omitted>) => Readonly<Record<string, string>>) | undefined
+	static #tokens<Choice extends TPresetAdjustmentChoice>(
+		context: Omit<TPresetTokenContext<Choice>, 'color'>,
+		extra: ((context: TPresetTokenContext<Choice>) => Readonly<Record<string, string>>) | undefined
 	): Record<string, string> {
 		const color = (role: TPresetRole, alpha = 1) => ColorUtils.withAlpha(context.roles[role], alpha).toString();
 		const { roundness, density, animated } = { ...DefinitionUtils.resolve(PRESET_ADJUSTMENTS, {}), ...context.adjustments } as { roundness: number; density: string; animated: boolean };

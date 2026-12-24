@@ -43,6 +43,8 @@ export { WindowFrame } from '../headless/window-frame/model'
 export { WindowFrameUtils } from '../headless/window-frame/utils'
 export { WindowManager } from '../headless/window-manager/model'
 export { WindowSnapUtils } from '../headless/window-snap/utils'
+export { Keymap } from '../keymap/model'
+export { KeymapUtils } from '../keymap/utils'
 
 // #region Typings
 export type { TMaybeReactive, TWritable, TKeyIntent, TAttributeValue, TAttributes, TOrientation, TTextDirection } from '../headless/types'
@@ -72,3 +74,4 @@ export type { TVirtualItem, TVirtualRange, TVirtualAlignment, TVirtualizerOption
 export type { TWindowState, TResizeDirection, TWindowGesture, TWindowLimits, TWindowFrameOptions } from '../headless/window-frame/types'
 export type { TManagedWindow, TWindowManagerOptions, TOpenWindowOptions } from '../headless/window-manager/types'
 export type { TSnapZone, TWindowPlacement, TWindowPlacementStep } from '../headless/window-snap/types'
+export type { TKeyCombinationIntent, TKeymapAction, TKeymapBindings, TKeymapOptions, TKeymapProblem, TKeyLabelOptions } from '../keymap/types'

@@ -229,3 +229,13 @@ describe('Parser — multiple sibling/alternative gates', () => {
 		expect(node.content()).toBe('a]b');
 	});
 });
+
+describe('Parser.parse', () => {
+	it('parses once without touching the reactive text', () => {
+		const parser = setup();
+		parser.addGates(new ParserGate('(', ')'));
+		parser.text.set('(kept)');
+		expect(parser.parse('(a)(b)').nodes.map((node) => node.content())).toEqual(['a', 'b']);
+		expect(parser.root.nodes.map((node) => node.content())).toEqual(['kept']);
+	});
+});

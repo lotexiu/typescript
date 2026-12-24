@@ -12,8 +12,9 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 | [`TPresetRoleRules`](#tpresetrolerules) | tipo | Role rules of a preset style. |
 | [`TPresetTones`](#tpresettones) | tipo | Tones to change. A number or a `{ dark, light }` pair still follows the contrast setting; a function replaces the rule entirely. |
 | [`TPresetSurfaces`](#tpresetsurfaces) | tipo | How colored the surfaces are: `tinted` (a hint of the accent), `neutral` (pure gray) or an OKLCH chroma. |
-| [`TPresetAdjustment`](#tpresetadjustment) | tipo | Id of a standard adjustment. |
-| [`TPresetAdjustments`](#tpresetadjustments) | tipo | Adjustments of a preset style: the standard ones that were not left out plus, or replaced by, the ones given. |
+| [`TPresetStandardAdjustments`](#tpresetstandardadjustments) | tipo | The adjustments every preset style starts with: `roundness`, `density` and `animated`. |
+| [`TPresetAdjustmentChoice`](#tpresetadjustmentchoice) | tipo | Which adjustments a preset offers. An object adds to the standard ones (or replaces the ones with the same id); a function receives the standard ones and returns the exact list. |
+| [`TPresetAdjustments`](#tpresetadjustments) | tipo | The adjustments that result from a `TPresetAdjustmentChoice`. |
 | [`TPresetTokenContext`](#tpresettokencontext) | tipo | What the `tokens` option of a preset receives. |
 | [`TStylePresetOptions`](#tstylepresetoptions) | tipo | Options of `new StylePreset`. Only `name` and `accent` are required. |
 
@@ -21,7 +22,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 ## `StylePreset`
 
-classe · [src/theme/preset/model.ts:34](../../../src/theme/preset/model.ts#L34)
+classe · [src/theme/preset/model.ts:33](../../../src/theme/preset/model.ts#L33)
 
 A complete `ThemeStyle` from a name and a color: roles with required contrast, roundness, density and animation adjustments, and
 design tokens ready to become CSS variables (`bg`, `surface`, `raised`, `outline`, `text`, `text-on-background`, `muted`,
@@ -32,8 +33,7 @@ differs through the options; write a `ThemeStyle` by hand when the style needs o
 class StylePreset<
 	const Name extends string = string,
 	const Components extends Record<string, unknown> = Record<string, unknown>,
-	const Extra extends TAdjustmentDefinitions = Record<never, never>,
-	const Omitted extends TPresetAdjustment = never
+	const Choice extends TPresetAdjustmentChoice = Record<never, never>
 >
 ```
 
@@ -50,16 +50,16 @@ theme.palettes.set(lavender.palettes('#e8590c'))
 **Exemplo**
 
 ```ts
-const square = new StylePreset({ name: 'square', accent: '#1a6f78', omitAdjustments: ['roundness'], tokens: () => ({ radius: '0px' }) })
+const square = new StylePreset({ name: 'square', accent: '#1a6f78', adjustments: ({ density }) => ({ density }), tokens: () => ({ radius: '0px' }) })
 ```
 
 ### Construtor
 
-#### `constructor(options: TStylePresetOptions<Name, Components, Extra, Omitted>)`
+#### `constructor(options: TStylePresetOptions<Name, Components, Choice>)`
 
 ### Propriedades
 
-#### `readonly style: ThemeStyle<Components, Name, Record<TPresetPalette, Palette>, TPresetRoleRules, TPresetAdjustments<Extra, Omitted>, Record<string, string>>`
+#### `readonly style: ThemeStyle<Components, Name, Record<TPresetPalette, Palette>, TPresetRoleRules, TPresetAdjustments<Choice>, Record<string, string>>`
 
 The style, to give to a `Theme`.
 
@@ -135,43 +135,58 @@ type TPresetSurfaces = 'tinted' | 'neutral' | number
 
 ---
 
-## `TPresetAdjustment`
+## `TPresetStandardAdjustments`
 
 tipo · [src/theme/preset/types.ts:24](../../../src/theme/preset/types.ts#L24)
 
-Id of a standard adjustment.
+The adjustments every preset style starts with: `roundness`, `density` and `animated`.
 
 ```ts
-type TPresetAdjustment = keyof typeof PRESET_ADJUSTMENTS
+type TPresetStandardAdjustments = typeof PRESET_ADJUSTMENTS
+```
+
+---
+
+## `TPresetAdjustmentChoice`
+
+tipo · [src/theme/preset/types.ts:30](../../../src/theme/preset/types.ts#L30)
+
+Which adjustments a preset offers. An object adds to the standard ones (or replaces the ones with the same id); a function receives
+the standard ones and returns the exact list.
+
+```ts
+type TPresetAdjustmentChoice = TAdjustmentDefinitions | ((standard: TPresetStandardAdjustments) => TAdjustmentDefinitions)
 ```
 
 ---
 
 ## `TPresetAdjustments`
 
-tipo · [src/theme/preset/types.ts:27](../../../src/theme/preset/types.ts#L27)
+tipo · [src/theme/preset/types.ts:33](../../../src/theme/preset/types.ts#L33)
 
-Adjustments of a preset style: the standard ones that were not left out plus, or replaced by, the ones given.
+The adjustments that result from a `TPresetAdjustmentChoice`.
 
 ```ts
-type TPresetAdjustments<Extra extends TAdjustmentDefinitions, Omitted extends TPresetAdjustment = never> = Omit<typeof PRESET_ADJUSTMENTS, keyof Extra | Omitted> & Extra
+type TPresetAdjustments<Choice extends TPresetAdjustmentChoice> = Choice extends (standard: TPresetStandardAdjustments) => (infer Exact extends TAdjustmentDefinitions)
+? Exact
+: Omit<TPresetStandardAdjustments, keyof Choice> & Choice
 ```
 
-Estende [`TAdjustmentDefinitions`](adjustment.md#tadjustmentdefinitions) — os membros herdados estão documentados lá.
+Estende [`TPresetAdjustmentChoice`](preset.md#tpresetadjustmentchoice) — os membros herdados estão documentados lá.
 
 ---
 
 ## `TPresetTokenContext`
 
-tipo · [src/theme/preset/types.ts:30](../../../src/theme/preset/types.ts#L30)
+tipo · [src/theme/preset/types.ts:38](../../../src/theme/preset/types.ts#L38)
 
 What the `tokens` option of a preset receives.
 
 ```ts
-type TPresetTokenContext<Extra extends TAdjustmentDefinitions = TAdjustmentDefinitions, Omitted extends TPresetAdjustment = never> = { … }
+type TPresetTokenContext<Choice extends TPresetAdjustmentChoice = TAdjustmentDefinitions> = { … }
 ```
 
-Estende [`TAdjustmentDefinitions`](adjustment.md#tadjustmentdefinitions) — os membros herdados estão documentados lá.
+Estende [`TPresetAdjustmentChoice`](preset.md#tpresetadjustmentchoice) — os membros herdados estão documentados lá.
 
 ### Propriedades
 
@@ -187,7 +202,7 @@ Current contrast setting, from -1 to 1.
 
 Color of each role.
 
-#### `readonly adjustments: TAdjustmentValues<TPresetAdjustments<Extra, Omitted>>`
+#### `readonly adjustments: TAdjustmentValues<TPresetAdjustments<Choice>>`
 
 Value of each adjustment.
 
@@ -199,12 +214,12 @@ A role color as a CSS color, optionally translucent.
 
 ## `TStylePresetOptions`
 
-tipo · [src/theme/preset/types.ts:44](../../../src/theme/preset/types.ts#L44)
+tipo · [src/theme/preset/types.ts:52](../../../src/theme/preset/types.ts#L52)
 
 Options of `new StylePreset`. Only `name` and `accent` are required.
 
 ```ts
-type TStylePresetOptions<Name extends string, Components extends Record<string, unknown>, Extra extends TAdjustmentDefinitions, Omitted extends TPresetAdjustment = never> = { … }
+type TStylePresetOptions<Name extends string, Components extends Record<string, unknown>, Choice extends TPresetAdjustmentChoice> = { … }
 ```
 
 Estende `string`.
@@ -235,18 +250,16 @@ Tones to change; the others keep the preset's.
 
 Palettes of the status roles, when the standard red, green and gold do not fit.
 
-#### `readonly adjustments?: Extra`
+#### `readonly adjustments?: Choice | ((standard: TPresetStandardAdjustments) => TAdjustmentDefinitions)`
 
-Extra adjustments. One with the id of a standard adjustment (`roundness`, `density`, `animated`) replaces it, e.g. to translate it.
-
-#### `readonly omitAdjustments?: readonly Omitted[]`
-
-Standard adjustments the style does not offer, e.g. `['roundness']` when its corners are fixed. Their tokens keep the default value.
+What the user can adjust. An object adds to the standard adjustments (`roundness`, `density`, `animated`), replacing the ones with the
+same id, e.g. to translate them. A function returns the exact list: `({ density }) => ({ density })` when the corners are fixed and
+nothing moves, `() => ({})` for a style with nothing to adjust. The tokens of an adjustment that is not offered keep its default value.
 
 #### `readonly components?: Components`
 
 Whatever the app attaches to the style (components, render functions, class names).
 
-#### `readonly tokens?: (context: TPresetTokenContext<Extra, Omitted>) => Readonly<Record<string, string>>`
+#### `readonly tokens?: (context: TPresetTokenContext<Choice>) => Readonly<Record<string, string>>`
 
 Extra tokens. One with the name of a standard token replaces it.

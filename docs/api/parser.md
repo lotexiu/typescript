@@ -27,7 +27,7 @@ class Parser
 const parser = new Parser()
 parser.addGates(new ParserGate('(', ')'), new ParserGate('"', '"', true))
 parser.text.set('f(a, "b)")')
-parser.root.children[0].content // 'a, "b)"'
+parser.root.children[0].content() // 'a, "b)"'
 ```
 
 ### Construtor
@@ -69,3 +69,7 @@ Remove todos os gates.
 #### `addGates(...gates: ParserGate[])`
 
 Adiciona gates; a árvore é recalculada na próxima leitura.
+
+#### `parse(text: string): ParserRoot`
+
+Parseia `text` de uma vez, sem passar pelo signal `text`: não avisa ninguém e pode ser chamado dentro de um `computed`.

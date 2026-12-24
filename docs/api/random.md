@@ -64,6 +64,10 @@ Real em `[0, 1)`.
 
 Inteiro em `[min, max]` (**os dois inclusivos**); a amplitude cabe em 2³².
 
+#### `range(min: number, max: number): number`
+
+Real em `[min, max)`; com os extremos invertidos, anda no sentido contrário.
+
 #### `chance(probability = 0.5): boolean`
 
 `true` com probabilidade `p` (padrão 0,5).

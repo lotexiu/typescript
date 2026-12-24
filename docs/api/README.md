@@ -4,7 +4,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 Tudo o que o pacote exporta, agrupado pela pasta de origem em `src/`. As assinaturas são recortadas do código; os textos vêm do JSDoc. Símbolos marcados com `@internal` ficam de fora.
 
-Cobertura de documentação: **2017/2017** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
+Cobertura de documentação: **2109/2109** (100%). Detalhes em [COVERAGE.md](../COVERAGE.md).
 
 | Módulo | Símbolos | Documentados |
 |---|---|---|
@@ -20,8 +20,10 @@ Cobertura de documentação: **2017/2017** (100%). Detalhes em [COVERAGE.md](../
 | [`composables/debounced-value`](composables/debounced-value.md) | 3 | 100% |
 | [`composables/field`](composables/field.md) | 5 | 100% |
 | [`composables/readonly-value`](composables/readonly-value.md) | 2 | 100% |
+| [`composables/resource`](composables/resource.md) | 4 | 100% |
 | [`composables/selection`](composables/selection.md) | 3 | 100% |
 | [`composables/sort`](composables/sort.md) | 4 | 100% |
+| [`composables/stored-signal`](composables/stored-signal.md) | 4 | 100% |
 | [`composables/task`](composables/task.md) | 1 | 100% |
 | [`composables/ticker`](composables/ticker.md) | 3 | 100% |
 | [`composables/toggle`](composables/toggle.md) | 3 | 100% |
@@ -64,6 +66,7 @@ Cobertura de documentação: **2017/2017** (100%). Detalhes em [COVERAGE.md](../
 | [`headless/window-manager`](headless/window-manager.md) | 4 | 100% |
 | [`headless/window-snap`](headless/window-snap.md) | 4 | 100% |
 | [`id`](id.md) | 3 | 100% |
+| [`keymap`](keymap.md) | 8 | 100% |
 | [`language`](language.md) | 17 | 100% |
 | [`language/declarations/programing/typescript`](language/declarations/programing/typescript.md) | 8 | 100% |
 | [`language/node`](language/node.md) | 3 | 100% |
@@ -77,6 +80,7 @@ Cobertura de documentação: **2017/2017** (100%). Detalhes em [COVERAGE.md](../
 | [`matrix`](matrix.md) | 3 | 100% |
 | [`motion/easing`](motion/easing.md) | 2 | 100% |
 | [`motion/frame`](motion/frame.md) | 2 | 100% |
+| [`motion/load-governor`](motion/load-governor.md) | 2 | 100% |
 | [`motion/loop`](motion/loop.md) | 4 | 100% |
 | [`motion/spring`](motion/spring.md) | 5 | 100% |
 | [`motion/tween`](motion/tween.md) | 2 | 100% |
@@ -90,7 +94,7 @@ Cobertura de documentação: **2017/2017** (100%). Detalhes em [COVERAGE.md](../
 | [`natives/function`](natives/function.md) | 23 | 100% |
 | [`natives/math`](natives/math.md) | 3 | 100% |
 | [`natives/number`](natives/number.md) | 9 | 100% |
-| [`natives/object`](natives/object.md) | 29 | 100% |
+| [`natives/object`](natives/object.md) | 30 | 100% |
 | [`natives/proxy`](natives/proxy.md) | 4 | 100% |
 | [`natives/regex`](natives/regex.md) | 2 | 100% |
 | [`natives/string`](natives/string.md) | 7 | 100% |
@@ -123,7 +127,7 @@ Cobertura de documentação: **2017/2017** (100%). Detalhes em [COVERAGE.md](../
 | [`theme/extraction`](theme/extraction.md) | 4 | 100% |
 | [`theme/factory`](theme/factory.md) | 9 | 100% |
 | [`theme/palette`](theme/palette.md) | 10 | 100% |
-| [`theme/preset`](theme/preset.md) | 10 | 100% |
+| [`theme/preset`](theme/preset.md) | 11 | 100% |
 | [`theme/role`](theme/role.md) | 12 | 100% |
 | [`theme/style`](theme/style.md) | 6 | 100% |
 | [`time`](time.md) | 1 | 100% |

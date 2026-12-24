@@ -11,18 +11,18 @@ import { TGatePatternInfo } from "./types";
  * const parser = new Parser()
  * parser.addGates(new ParserGate('(', ')'), new ParserGate('"', '"', true))
  * parser.text.set('f(a, "b)")')
- * parser.root.children[0].content // 'a, "b)"'
+ * parser.root.children[0].content() // 'a, "b)"'
  */
 class Parser {
 	/** Texto a parsear. */
 	public readonly text = signal('')
 
 	readonly #configVersion = signal(0)
-	// `resolve()` lê `text`; a config (gates, escape, trackGaps) não é um signal, então a versão
+	// a config (gates, escape, trackGaps) não é um signal, então a versão
 	// é lida aqui para que mudar a config também refaça a árvore.
 	readonly #root = computed(() => {
 		this.#configVersion()
-		return this.#resolve()
+		return this.#resolve(this.text())
 	})
 
 	/** Árvore de escopos do texto atual (reativa). */
@@ -135,8 +135,12 @@ class Parser {
 		root.allGaps.push(gap)
 	}
 
-	#resolve(): ParserRoot {
-		const text = this.text()
+	/** Parseia `text` de uma vez, sem passar pelo signal `text`: não avisa ninguém e pode ser chamado dentro de um `computed`. */
+	parse(text: string): ParserRoot {
+		return this.#resolve(text)
+	}
+
+	#resolve(text: string): ParserRoot {
 		const len = text.length
 		const root = new ParserRoot(text)
 		let scope: ParserNode | ParserRoot = root;

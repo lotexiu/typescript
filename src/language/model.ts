@@ -1,5 +1,5 @@
 import { Parser } from "@ts/parser/model"
-import { ParserGate, ParserNode } from "@ts/parser/node/model"
+import { ParserGate, ParserNode, ParserRoot } from "@ts/parser/node/model"
 import { LanguageUtils, TGateInfo, TLiteralAutomaton, TScanContext } from "./utils"
 import type { TAnalysis, TDiagnostic, TLangCtx, TLangToken, TLanguageSpec, TRule } from "./types"
 import { AstRoot } from "./node/model";
@@ -56,8 +56,8 @@ class Language {
 		}
 	}
 
-	#run(source: string, astRoot: AstRoot): void {
-		const scopeRoot = this.#parser.root
+	#run(source: string, astRoot: AstRoot): ParserRoot {
+		const scopeRoot = this.#parser.parse(source)
 		const scan = this.#scanContext(source)
 
 		const streamCache = new Map<ParserNode, readonly TLangToken[]>()
@@ -90,13 +90,13 @@ class Language {
 				astRoot.children.push(capture.node)
 			}
 		}
+		return scopeRoot
 	}
 
 	/**
 	 * Tokeniza e roda a gramática a partir de `start`, devolvendo só a árvore. Para diagnósticos e tokens, use `analyze`.
 	 */
 	parse(source: string): AstRoot {
-		this.#parser.text.set(source)
 		const astRoot = new AstRoot(source)
 		this.#run(source, astRoot)
 		return astRoot
@@ -121,13 +121,12 @@ class Language {
 
 	/** `parse` + escopos não fechados (erro) + as `TValidation`s da espec, sobre o stream achatado. */
 	analyze(source: string, file = "<anon>"): TAnalysis {
-		this.#parser.text.set(source)
 		const astRoot = new AstRoot(source)
-		this.#run(source, astRoot)
+		const scopeRoot = this.#run(source, astRoot)
 
 		const diagnostics: TDiagnostic[] = []
 
-		for (const node of this.#parser.root.nodes) {
+		for (const node of scopeRoot.nodes) {
 			if (!node.unclosed) continue
 			const info = this.#infoByGate.get(node.gate)!
 			diagnostics.push({
@@ -141,7 +140,7 @@ class Language {
 
 		diagnostics.push(...Language.#unrecognized(astRoot, file))
 
-		const tokens = LanguageUtils.flatten(this.#parser.root, this.#scanContext(source))
+		const tokens = LanguageUtils.flatten(scopeRoot, this.#scanContext(source))
 		for (const validation of this.#spec.validate ?? []) {
 			diagnostics.push(...validation.check({
 				file,
