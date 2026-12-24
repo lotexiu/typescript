@@ -11,17 +11,19 @@ import type { TFrameLoopOptions } from './types';
  * const loop = new FrameLoop({ draw: ({ seconds, deltaSeconds }) => render(seconds, deltaSeconds), framesPerSecond: 30, report: console.log })
  * loop.start()
  * loop.setAnimated(false) // keeps the last frame; redraw() draws one more
+ * loop.setFramesPerSecond(60) // changes the cap while running
  */
 class FrameLoop {
 	readonly #options: TFrameLoopOptions;
 	readonly #schedule: TFrameScheduler;
 	readonly #now: () => number;
-	readonly #interval: number;
+	#interval: number;
 	#animated: boolean;
 	#cancel: (() => void) | undefined;
 	#running = false;
 	#started = 0;
 	#previous = 0;
+	#due = 0;
 	#costSum = 0;
 	#costFrames = 0;
 	#costWindowStart = 0;
@@ -30,7 +32,7 @@ class FrameLoop {
 		this.#options = options;
 		this.#schedule = options.schedule ?? FrameUtils.schedule;
 		this.#now = options.now ?? FrameUtils.now;
-		this.#interval = options.framesPerSecond === undefined ? 0 : FRAME_LOOP_DEFAULTS.MILLISECONDS_PER_SECOND / options.framesPerSecond;
+		this.#interval = FrameLoop.#intervalOf(options.framesPerSecond);
 		this.#animated = options.animated ?? true;
 	}
 
@@ -51,6 +53,7 @@ class FrameLoop {
 		const now = this.#now();
 		this.#started = now;
 		this.#previous = now;
+		this.#due = this.#paused ? now : now + this.#interval;
 		this.#costWindowStart = now;
 		this.#costSum = 0;
 		this.#costFrames = 0;
@@ -70,9 +73,31 @@ class FrameLoop {
 		if (value && this.#running) this.#request();
 	}
 
-	/** Asks for one more draw on the next frame, for when `animated` is off and something changed. */
+	/** Changes the cap on draws per second, also while running; `undefined` or `Infinity` draws every frame the scheduler gives, `0` pauses. The time spent paused does not count in `seconds`. */
+	setFramesPerSecond(value: number | undefined): void {
+		const wasPaused = this.#paused;
+		this.#interval = FrameLoop.#intervalOf(value);
+		if (wasPaused && !this.#paused) {
+			const now = this.#now();
+			this.#started += now - this.#previous;
+			this.#previous = now;
+		}
+		this.#due = this.#previous + this.#interval;
+		if (this.#running && this.#animated && !this.#paused) this.#request();
+	}
+
+	/** Asks for one more draw on the next frame, for when something changed and the loop is not animated, is paused or has a low cap. */
 	redraw(): void {
+		this.#due = Math.min(this.#due, this.#previous);
 		if (this.#running) this.#request();
+	}
+
+	static #intervalOf(framesPerSecond: number | undefined): number {
+		return framesPerSecond === undefined ? 0 : FRAME_LOOP_DEFAULTS.MILLISECONDS_PER_SECOND / framesPerSecond;
+	}
+
+	get #paused(): boolean {
+		return this.#interval === Infinity;
 	}
 
 	#request(): void {
@@ -83,9 +108,17 @@ class FrameLoop {
 	#tick(now: number): void {
 		this.#cancel = undefined;
 		if (!this.#running) return;
-		const due = !this.#animated || now - this.#previous >= this.#interval - FRAME_LOOP_DEFAULTS.PACING_TOLERANCE_MILLISECONDS;
-		if (due) this.#draw(now);
-		if (this.#animated) this.#request();
+		const due = !this.#animated || now >= this.#due - FRAME_LOOP_DEFAULTS.PACING_TOLERANCE_MILLISECONDS;
+		if (due) {
+			this.#scheduleAfter(now);
+			this.#draw(now);
+		}
+		if (this.#animated && !this.#paused) this.#request();
+	}
+
+	#scheduleAfter(now: number): void {
+		const next = this.#due + this.#interval;
+		this.#due = next < now ? now + this.#interval : next;
 	}
 
 	#draw(now: number): void {

@@ -15,7 +15,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 ## `FrameLoop`
 
-classe · [src/motion/loop/model.ts:15](../../../src/motion/loop/model.ts#L15)
+classe · [src/motion/loop/model.ts:16](../../../src/motion/loop/model.ts#L16)
 
 A drawing loop for animations and simulations: one `draw` per frame with the elapsed time, an optional cap on frames per second, a
 clamp on long pauses, an on/off switch for animations and a periodic report of what drawing costs. It touches no DOM, so it runs the same
@@ -31,6 +31,7 @@ class FrameLoop
 const loop = new FrameLoop({ draw: ({ seconds, deltaSeconds }) => render(seconds, deltaSeconds), framesPerSecond: 30, report: console.log })
 loop.start()
 loop.setAnimated(false) // keeps the last frame; redraw() draws one more
+loop.setFramesPerSecond(60) // changes the cap while running
 ```
 
 ### Construtor
@@ -61,9 +62,13 @@ Stops the loop and cancels the frame it was waiting for.
 
 Turns continuous drawing on or off. Turning it on resumes the loop; turning it off lets the pending frame be the last.
 
+#### `setFramesPerSecond(value: number | undefined): void`
+
+Changes the cap on draws per second, also while running; `undefined` or `Infinity` draws every frame the scheduler gives, `0` pauses. The time spent paused does not count in `seconds`.
+
 #### `redraw(): void`
 
-Asks for one more draw on the next frame, for when `animated` is off and something changed.
+Asks for one more draw on the next frame, for when something changed and the loop is not animated, is paused or has a low cap.
 
 ---
 
@@ -133,7 +138,7 @@ Called for every frame that is drawn.
 
 #### `readonly framesPerSecond?: number`
 
-Cap on draws per second. Default: every frame the scheduler gives.
+Cap on draws per second, met on average even when the screen's rate is not a multiple of it. Default: every frame the scheduler gives. `0` pauses after the first draw, keeping the last one. Change it later with `setFramesPerSecond`.
 
 #### `readonly animated?: boolean`
 

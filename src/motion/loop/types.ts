@@ -22,7 +22,7 @@ type TFrameCostReport = {
 type TFrameLoopOptions = {
 	/** Called for every frame that is drawn. */
 	readonly draw: (frame: TFrameLoopFrame) => void;
-	/** Cap on draws per second. Default: every frame the scheduler gives. */
+	/** Cap on draws per second, met on average even when the screen's rate is not a multiple of it. Default: every frame the scheduler gives. `0` pauses after the first draw, keeping the last one. Change it later with `setFramesPerSecond`. */
 	readonly framesPerSecond?: number;
 	/** Whether the loop keeps going; when `false` it draws once per `redraw()`. Default `true`. */
 	readonly animated?: boolean;

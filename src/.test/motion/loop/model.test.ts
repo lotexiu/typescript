@@ -54,6 +54,65 @@ describe('FrameLoop', () => {
 		expect(draws).toBe(6);
 	});
 
+	it('meets the cap on average when the screen rate is not a multiple of it', () => {
+		const scheduler = manualScheduler();
+		let draws = 0;
+		new FrameLoop({ draw: () => draws++, schedule: scheduler.schedule, now: scheduler.now, framesPerSecond: 60 }).start();
+		for (let frame = 0; frame < 144; frame++) scheduler.advance(1000 / 144);
+		expect(draws).toBeGreaterThanOrEqual(59);
+		expect(draws).toBeLessThanOrEqual(61);
+	});
+
+	it('does not rush to catch up after a long pause', () => {
+		const scheduler = manualScheduler();
+		let draws = 0;
+		new FrameLoop({ draw: () => draws++, schedule: scheduler.schedule, now: scheduler.now, framesPerSecond: 30 }).start();
+		scheduler.advance(2000);
+		for (let frame = 0; frame < 60; frame++) scheduler.advance(1000 / 60);
+		expect(draws).toBeLessThanOrEqual(32);
+	});
+
+	it('changes the cap while running', () => {
+		const scheduler = manualScheduler();
+		let draws = 0;
+		const loop = new FrameLoop({ draw: () => draws++, schedule: scheduler.schedule, now: scheduler.now, framesPerSecond: 10 });
+		loop.start();
+		for (let frame = 0; frame < 60; frame++) scheduler.advance(1000 / 60);
+		expect(draws).toBeLessThanOrEqual(10);
+		draws = 0;
+		loop.setFramesPerSecond(undefined);
+		for (let frame = 0; frame < 60; frame++) scheduler.advance(1000 / 60);
+		expect(draws).toBe(60);
+	});
+
+	it('pauses at zero frames per second keeping the clock where it was, and still redraws on request', () => {
+		const scheduler = manualScheduler();
+		const frames: TFrameLoopFrame[] = [];
+		const loop = new FrameLoop({ draw: (frame) => frames.push(frame), schedule: scheduler.schedule, now: scheduler.now });
+		loop.start();
+		scheduler.advance(16);
+		loop.setFramesPerSecond(0);
+		scheduler.advance(5000);
+		expect(scheduler.waiting).toBe(false);
+		expect(frames).toHaveLength(1);
+		loop.setFramesPerSecond(undefined);
+		scheduler.advance(16);
+		expect(frames[1].seconds).toBeCloseTo(0.032);
+		loop.setFramesPerSecond(0);
+		loop.redraw();
+		scheduler.advance(16);
+		expect(frames).toHaveLength(3);
+		expect(scheduler.waiting).toBe(false);
+	});
+
+	it('draws a first frame even when it starts paused', () => {
+		const scheduler = manualScheduler();
+		let draws = 0;
+		new FrameLoop({ draw: () => draws++, schedule: scheduler.schedule, now: scheduler.now, framesPerSecond: 0 }).start();
+		scheduler.advance(16);
+		expect(draws).toBe(1);
+	});
+
 	it('draws once per redraw when not animated', () => {
 		const scheduler = manualScheduler();
 		let draws = 0;
