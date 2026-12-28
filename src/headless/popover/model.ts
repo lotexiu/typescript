@@ -31,10 +31,6 @@ class Popover extends Dialog {
 		this.position = signal<TPositionResult | undefined>(undefined);
 	}
 
-	protected override popupKind(): string {
-		return 'true';
-	}
-
 	protected override contentAttributes(): TAttributes {
 		const position = this.position();
 		return { 'data-side': position?.side, 'data-placement': position?.placement };

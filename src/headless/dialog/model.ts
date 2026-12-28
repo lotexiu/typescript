@@ -1,5 +1,6 @@
 import { Computed, computed } from '@tsr-node/computed/model';
 import { Signal, signal } from '@tsr-node/signal/model';
+import { TReactive } from '@tsr-node/types';
 import { Control } from '../control/model';
 import { KEYS } from '../declarations';
 import { LayerStack } from '../layer/model';
@@ -32,6 +33,10 @@ class Dialog extends Control<boolean> {
 	readonly titleId: string;
 	/** Id of the description element (`aria-describedby`). */
 	readonly descriptionId: string;
+	/** Name read by screen readers when no title is rendered (`aria-label`); `undefined` when the title names it. */
+	readonly label: TReactive<string | undefined>;
+	/** Whether a description is rendered, so the content points to it. */
+	readonly described: TReactive<boolean>;
 	/** `open` or `closed`. */
 	readonly state: Computed<'open' | 'closed'>;
 	/** True while this is the most recently opened overlay. */
@@ -82,8 +87,9 @@ class Dialog extends Control<boolean> {
 			role: this.role,
 			tabindex: -1,
 			'aria-modal': HeadlessUtils.ariaFlag(this.modal),
-			'aria-labelledby': this.titleId,
-			'aria-describedby': this.descriptionId,
+			'aria-label': this.label(),
+			'aria-labelledby': this.label() === undefined ? this.titleId : undefined,
+			'aria-describedby': this.described() ? this.descriptionId : undefined,
 			hidden: HeadlessUtils.presence(!this.value()),
 			'data-state': this.state(),
 			'data-top': HeadlessUtils.presence(this.isTop()),
@@ -103,6 +109,8 @@ class Dialog extends Control<boolean> {
 		this.contentId = `${this.id}-content`;
 		this.titleId = `${this.id}-title`;
 		this.descriptionId = `${this.id}-description`;
+		this.label = HeadlessUtils.reactive<string | undefined>(options.label);
+		this.described = HeadlessUtils.reactive(options.described ?? options.label === undefined);
 		this.lastDismiss = signal<TDismissReason | undefined>(undefined);
 		this.state = computed(() => (this.value() ? 'open' : 'closed'));
 		this.isTop = computed(() => this.value() && this.layers.isTop(this.id));

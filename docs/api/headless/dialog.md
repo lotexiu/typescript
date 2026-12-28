@@ -14,7 +14,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 ## `Dialog`
 
-classe · [src/headless/dialog/model.ts:18](../../../src/headless/dialog/model.ts#L18)
+classe · [src/headless/dialog/model.ts:19](../../../src/headless/dialog/model.ts#L19)
 
 A window over the page: open state, which overlay is on top, Escape and click-outside rules, and the ids that tie
 trigger, title, description and content together. Moving focus into it and trapping Tab are the adapter's job.
@@ -71,6 +71,14 @@ Id of the title element (`aria-labelledby`).
 
 Id of the description element (`aria-describedby`).
 
+#### `readonly label: TReactive<string | undefined>`
+
+Name read by screen readers when no title is rendered (`aria-label`); `undefined` when the title names it.
+
+#### `readonly described: TReactive<boolean>`
+
+Whether a description is rendered, so the content points to it.
+
 #### `readonly state: Computed<'open' | 'closed'>`
 
 `open` or `closed`.
@@ -119,7 +127,7 @@ Call on a pointer down outside the content (and outside the trigger).
 
 ## `TDismissReason`
 
-tipo · [src/headless/dialog/types.ts:5](../../../src/headless/dialog/types.ts#L5)
+tipo · [src/headless/dialog/types.ts:6](../../../src/headless/dialog/types.ts#L6)
 
 Why an overlay is being closed by the user.
 
@@ -131,7 +139,7 @@ type TDismissReason = 'escape' | 'outside' | 'close'
 
 ## `TDialogOptions`
 
-tipo · [src/headless/dialog/types.ts:8](../../../src/headless/dialog/types.ts#L8)
+tipo · [src/headless/dialog/types.ts:9](../../../src/headless/dialog/types.ts#L9)
 
 Options of a `Dialog`.
 
@@ -141,6 +149,16 @@ type TDialogOptions = TControlOptions<boolean> & {
 	readonly modal?: boolean;
 	/** `'alertdialog'` for confirmations that interrupt the user. Default `'dialog'`. */
 	readonly role?: 'dialog' | 'alertdialog';
+	/**
+	 * Name read by screen readers when no title is rendered: `parts.content()` gets `aria-label` instead of
+	 * `aria-labelledby`. Leave it out when `parts.title()` is on an element. Static or reactive.
+	 */
+	readonly label?: TMaybeReactive<string>;
+	/**
+	 * Whether `parts.description()` is on an element, so the content can point to it with `aria-describedby`.
+	 * Default `true` without `label`, `false` with it. Static or reactive.
+	 */
+	readonly described?: TMaybeReactive<boolean>;
 	/** Default `true`. */
 	readonly closeOnEscape?: boolean;
 	/** Default `true` for non-modal overlays, `false` for modal dialogs. */
