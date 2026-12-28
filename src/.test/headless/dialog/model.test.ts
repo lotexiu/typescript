@@ -3,6 +3,7 @@ import { Dialog } from '@ts/headless/dialog/model';
 import { Popover } from '@ts/headless/popover/model';
 import { Menu } from '@ts/headless/menu/model';
 import { LayerStack } from '@ts/headless/layer/model';
+import { computed } from '@tsr-node/computed/model';
 import { signal } from '@tsr-node/signal/model';
 
 function keyEvent(key: string) {
@@ -27,6 +28,49 @@ describe('LayerStack', () => {
 		expect(layers.isTop('menu')).toBe(true);
 		stop();
 		expect(layers.top()).toBe('dialog');
+	});
+
+	it('ignores an overlay created open that nobody draws', () => {
+		const layers = new LayerStack();
+		const shown = new Dialog({ value: true, layers });
+		new Dialog({ value: true, layers });
+		shown.parts.content();
+		expect(layers.layers()).toEqual([shown.id]);
+		expect(shown.dismiss('escape')).toBe(true);
+		expect(layers.top()).toBeUndefined();
+	});
+
+	it('places an overlay created open when its content is drawn, even inside a computed', () => {
+		const layers = new LayerStack();
+		const below = new Dialog({ layers });
+		below.show();
+		const above = new Dialog({ value: true, layers });
+		const content = computed(() => above.parts.content());
+		expect(content()['data-top']).toBe('');
+		expect(layers.layers()).toEqual([below.id, above.id]);
+		expect(below.isTop()).toBe(false);
+		above.hide();
+		expect(below.isTop()).toBe(true);
+	});
+
+	it('treats controls that share the open state as one layer', () => {
+		const layers = new LayerStack();
+		const open = signal(false);
+		const shown = new Dialog({ value: open, layers });
+		new Dialog({ value: open, layers });
+		open.set(true);
+		expect(shown.dismiss('escape')).toBe(true);
+		expect(open()).toBe(false);
+		expect(layers.layers()).toEqual([]);
+	});
+
+	it('forgets an overlay created open that closes before being drawn', () => {
+		const layers = new LayerStack();
+		const dialog = new Dialog({ value: true, layers });
+		dialog.hide();
+		dialog.parts.content();
+		expect(layers.layers()).toEqual([]);
+		expect(layers.isTop(dialog.id)).toBe(false);
 	});
 });
 

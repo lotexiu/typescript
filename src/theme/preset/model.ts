@@ -4,7 +4,7 @@ import { PaletteFactory } from '../factory/model';
 import type { TPaletteSeed } from '../factory/types';
 import { Palette, TonalPalette } from '../palette/model';
 import { PALETTES_TYPES } from '../palette/presets';
-import type { TRoleTone } from '../role/types';
+import type { TRoleContext, TRoleTone } from '../role/types';
 import { ThemeStyle } from '../style/model';
 import {
 	MAXIMUM_TONE,
@@ -12,6 +12,7 @@ import {
 	PRESET_ACCENT_LABEL,
 	PRESET_ADJUSTMENTS,
 	PRESET_CONTRAST_REACH,
+	PRESET_OUTLINE_REACH,
 	PRESET_SIZES,
 	PRESET_SURFACE_CHROMA,
 	PRESET_TONES,
@@ -76,11 +77,12 @@ class StylePreset<
 
 	static #roles(tones: Readonly<Partial<Record<TPresetRole, TRoleTone>>>): TPresetRoleRules {
 		const tone = (role: TPresetRole) => StylePreset.#followContrast(tones[role] ?? PRESET_TONES[role], PRESET_CONTRAST_REACH[role] ?? 0);
+		const surface = tone('surface');
 		return {
 			background: { palette: 'neutral', tone: tone('background') },
-			surface: { palette: 'neutral', tone: tone('surface') },
+			surface: { palette: 'neutral', tone: surface },
 			raised: { palette: 'neutral', tone: tone('raised') },
-			outline: { palette: 'neutral', tone: tone('outline') },
+			outline: { palette: 'neutral', tone: StylePreset.#awayFrom(surface, tones.outline ?? PRESET_TONES.outline) },
 			accent: { palette: 'accent', tone: tone('accent') },
 			onBackground: { palette: 'neutral', tone: tone('onBackground'), on: 'background', min: 4.5 },
 			onSurface: { palette: 'neutral', tone: tone('onSurface'), on: 'surface', min: 4.5 },
@@ -94,11 +96,33 @@ class StylePreset<
 
 	static #followContrast(tone: TRoleTone, reach: number): TRoleTone {
 		if (typeof tone === 'function' || reach === 0) return tone;
-		return ({ mode, contrast }) => {
-			const base = typeof tone === 'number' ? tone : tone[mode];
-			const moved = base + contrast * reach * (base < MIDDLE_TONE ? -1 : 1);
-			return Math.min(MAXIMUM_TONE, Math.max(0, moved));
+		return (context) => {
+			const base = StylePreset.#toneAt(tone, context);
+			return StylePreset.#limited(base + context.contrast * reach * (base < MIDDLE_TONE ? -1 : 1));
 		};
+	}
+
+	static #awayFrom(surface: TRoleTone, tone: TRoleTone): TRoleTone {
+		if (typeof tone === 'function') return tone;
+		return (context) => {
+			const base = StylePreset.#toneAt(tone, context);
+			if (context.contrast <= 0) return base;
+			const standardDistance = base - StylePreset.#toneAt(surface, { ...context, contrast: 0 });
+			const distance = Math.abs(standardDistance) + context.contrast * PRESET_OUTLINE_REACH;
+			const current = StylePreset.#toneAt(surface, context);
+			const fitsBelow = current - distance >= 0;
+			const goesBelow = standardDistance < 0 ? fitsBelow : fitsBelow && current + distance > MAXIMUM_TONE;
+			return StylePreset.#limited(goesBelow ? current - distance : current + distance);
+		};
+	}
+
+	static #toneAt(tone: TRoleTone, context: TRoleContext): number {
+		if (typeof tone === 'function') return tone(context);
+		return typeof tone === 'number' ? tone : tone[context.mode];
+	}
+
+	static #limited(tone: number): number {
+		return Math.min(MAXIMUM_TONE, Math.max(0, tone));
 	}
 
 	static #tokens<Choice extends TPresetAdjustmentChoice>(

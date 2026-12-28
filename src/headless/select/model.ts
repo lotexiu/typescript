@@ -96,14 +96,17 @@ class Select<T, K = TDefaultKey<T>> extends ListControl<T, K, K | undefined> {
 			'data-placeholder': HeadlessUtils.presence(this.value() === undefined),
 			'data-disabled': HeadlessUtils.presence(this.disabled()),
 		}),
-		listbox: (): TAttributes => ({
-			id: this.listboxId,
-			role: 'listbox',
-			tabindex: -1,
-			'aria-labelledby': this.labelId,
-			hidden: HeadlessUtils.presence(!this.open()),
-			'data-state': this.state(),
-		}),
+		listbox: (): TAttributes => {
+			this.layers.enter(this.id);
+			return {
+				id: this.listboxId,
+				role: 'listbox',
+				tabindex: -1,
+				'aria-labelledby': this.labelId,
+				hidden: HeadlessUtils.presence(!this.open()),
+				'data-state': this.state(),
+			};
+		},
 		option: (key: K): TAttributes => {
 			const entry = this.collection.get(key);
 			const selected = this.value() === key;

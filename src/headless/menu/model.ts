@@ -115,17 +115,20 @@ class Menu<T, K = TDefaultKey<T>> extends ListControl<T, K, boolean> {
 			'aria-disabled': HeadlessUtils.ariaFlag(this.disabled()),
 			'data-state': this.state(),
 		}),
-		menu: (): TAttributes => ({
-			id: this.menuId,
-			role: 'menu',
-			tabindex: -1,
-			'aria-labelledby': this.parent === undefined ? this.id : this.parent.itemId(this.parentKey),
-			'aria-orientation': this.orientation === 'horizontal' ? 'horizontal' : 'vertical',
-			'aria-activedescendant': this.#activeItemId(),
-			'aria-owns': this.openSubmenu()?.menuId,
-			hidden: HeadlessUtils.presence(!this.value()),
-			'data-state': this.state(),
-		}),
+		menu: (): TAttributes => {
+			this.layers.enter(this.id);
+			return {
+				id: this.menuId,
+				role: 'menu',
+				tabindex: -1,
+				'aria-labelledby': this.parent === undefined ? this.id : this.parent.itemId(this.parentKey),
+				'aria-orientation': this.orientation === 'horizontal' ? 'horizontal' : 'vertical',
+				'aria-activedescendant': this.#activeItemId(),
+				'aria-owns': this.openSubmenu()?.menuId,
+				hidden: HeadlessUtils.presence(!this.value()),
+				'data-state': this.state(),
+			};
+		},
 		item: (key: K): TAttributes => {
 			const entry = this.collection.get(key);
 			const submenu = this.hasSubmenu(key);

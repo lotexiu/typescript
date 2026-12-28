@@ -131,15 +131,18 @@ class Combobox<T, K = TDefaultKey<T>> extends ListControl<T, K, K | undefined> {
 			'aria-expanded': HeadlessUtils.boolean(this.open()),
 			'data-state': this.state(),
 		}),
-		listbox: (): TAttributes => ({
-			id: this.listboxId,
-			role: 'listbox',
-			tabindex: -1,
-			'aria-labelledby': this.labelId,
-			hidden: HeadlessUtils.presence(!this.open()),
-			'data-state': this.state(),
-			'data-empty': HeadlessUtils.presence(this.empty()),
-		}),
+		listbox: (): TAttributes => {
+			this.layers.enter(this.id);
+			return {
+				id: this.listboxId,
+				role: 'listbox',
+				tabindex: -1,
+				'aria-labelledby': this.labelId,
+				hidden: HeadlessUtils.presence(!this.open()),
+				'data-state': this.state(),
+				'data-empty': HeadlessUtils.presence(this.empty()),
+			};
+		},
 		option: (key: K): TAttributes => {
 			const entry = this.collection.get(key);
 			const selected = this.value() === key;

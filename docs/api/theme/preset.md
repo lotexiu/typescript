@@ -22,7 +22,7 @@ _Gerado por `src/.scripts/doc/generate.ts` a partir do código-fonte — não ed
 
 ## `StylePreset`
 
-classe · [src/theme/preset/model.ts:33](../../../src/theme/preset/model.ts#L33)
+classe · [src/theme/preset/model.ts:34](../../../src/theme/preset/model.ts#L34)
 
 A complete `ThemeStyle` from a name and a color: roles with required contrast, roundness, density and animation adjustments, and
 design tokens ready to become CSS variables (`bg`, `surface`, `raised`, `outline`, `text`, `text-on-background`, `muted`,

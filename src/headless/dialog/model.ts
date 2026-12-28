@@ -82,19 +82,22 @@ class Dialog extends Control<boolean> {
 			hidden: HeadlessUtils.presence(!this.value()),
 			'data-state': this.state(),
 		}),
-		content: (): TAttributes => ({
-			id: this.contentId,
-			role: this.role,
-			tabindex: -1,
-			'aria-modal': HeadlessUtils.ariaFlag(this.modal),
-			'aria-label': this.label(),
-			'aria-labelledby': this.label() === undefined ? this.titleId : undefined,
-			'aria-describedby': this.described() ? this.descriptionId : undefined,
-			hidden: HeadlessUtils.presence(!this.value()),
-			'data-state': this.state(),
-			'data-top': HeadlessUtils.presence(this.isTop()),
-			...this.contentAttributes(),
-		}),
+		content: (): TAttributes => {
+			this.layers.enter(this.id);
+			return {
+				id: this.contentId,
+				role: this.role,
+				tabindex: -1,
+				'aria-modal': HeadlessUtils.ariaFlag(this.modal),
+				'aria-label': this.label(),
+				'aria-labelledby': this.label() === undefined ? this.titleId : undefined,
+				'aria-describedby': this.described() ? this.descriptionId : undefined,
+				hidden: HeadlessUtils.presence(!this.value()),
+				'data-state': this.state(),
+				'data-top': HeadlessUtils.presence(this.isTop()),
+				...this.contentAttributes(),
+			};
+		},
 		title: (): TAttributes => ({ id: this.titleId }),
 		description: (): TAttributes => ({ id: this.descriptionId }),
 	};

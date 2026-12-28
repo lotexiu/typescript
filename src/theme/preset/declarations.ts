@@ -21,12 +21,14 @@ const PRESET_CONTRAST_REACH: Readonly<Partial<Record<TPresetRole, number>>> = {
 	background: 10,
 	surface: 10,
 	raised: 10,
-	outline: 30,
 	accent: 6,
 	onBackground: 24,
 	onSurface: 24,
 	muted: 18,
 };
+
+/** @internal How many tone steps the full contrast setting adds between the outline and the surface. */
+const PRESET_OUTLINE_REACH = 30;
 
 /** @internal */
 const PRESET_ADJUSTMENTS = {
@@ -63,4 +65,4 @@ const MIDDLE_TONE = 50;
 /** @internal */
 const MAXIMUM_TONE = 100;
 
-export { PRESET_TONES, PRESET_CONTRAST_REACH, PRESET_ADJUSTMENTS, PRESET_SIZES, PRESET_SURFACE_CHROMA, PRESET_ACCENT_LABEL, MIDDLE_TONE, MAXIMUM_TONE };
+export { PRESET_TONES, PRESET_CONTRAST_REACH, PRESET_OUTLINE_REACH, PRESET_ADJUSTMENTS, PRESET_SIZES, PRESET_SURFACE_CHROMA, PRESET_ACCENT_LABEL, MIDDLE_TONE, MAXIMUM_TONE };

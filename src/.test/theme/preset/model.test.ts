@@ -47,6 +47,28 @@ describe('StylePreset', () => {
 		}
 	});
 
+	it('keeps the outline apart from every surface, more so as contrast goes up', () => {
+		const surfaces = ['background', 'surface', 'raised'];
+		const tones = [{}, { outline: { dark: 6, light: 100 } }, { surface: () => 90, outline: 70 }];
+		for (const chosen of tones) {
+			const theme = new Theme({ style: new StylePreset({ name: 'probe', accent: '#3b82f6', tones: chosen }).style });
+			for (const mode of MODES) {
+				theme.mode.set(mode);
+				const [low, standard, high] = [-1, 0, 1].map((contrast) => {
+					theme.contrast.set(contrast);
+					return ratio(theme, 'outline', 'surface');
+				});
+				if (chosen.outline === undefined) expect(low).toBeLessThan(standard);
+				expect(high).toBeGreaterThan(standard);
+			}
+		}
+		const theme = new Theme({ style: new StylePreset({ name: 'probe', accent: '#3b82f6' }).style, contrast: 1 });
+		for (const mode of MODES) {
+			theme.mode.set(mode);
+			for (const surface of surfaces) expect(ratio(theme, 'outline', surface)).toBeGreaterThan(3);
+		}
+	});
+
 	it('changes only the tones given', () => {
 		const standard = new Theme({ style: new StylePreset({ name: 'probe', accent: '#3b82f6' }).style });
 		const darker = new Theme({ style: new StylePreset({ name: 'probe', accent: '#3b82f6', tones: { background: { dark: 2, light: 94 } } }).style });
